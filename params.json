@@ -1,0 +1,125 @@
+{
+  "_note": "Single source of truth. mm, Z up, the front of the machine faces -Y. Read by scripts/build_vend.py.",
+  "version": "v01",
+  "grid": {
+    "rings": 2,
+    "cell_flat_mm": 260,
+    "gap_mm": 14
+  },
+  "dish": {
+    "center_z_mm": 1150,
+    "focal_length_mm": 1600,
+    "tilt_back_deg": 8,
+    "cell_sag_mm": 5
+  },
+  "cell": {
+    "mirror_thk_mm": 12,
+    "drawer_flat_mm": 236,
+    "drawer_depth_mm": 160,
+    "housing_flat_outer_mm": 250,
+    "housing_wall_mm": 5,
+    "housing_depth_mm": 190,
+    "housing_front_setback_mm": 14,
+    "drawer_travel_mm": 80,
+    "open_demo_cells": [
+      3
+    ],
+    "tray": {
+      "half_width_mm": 70,
+      "y_from_mm": 20,
+      "z_front_mm": -16,
+      "z_back_mm": -92
+    },
+    "packet": {
+      "w_mm": 80,
+      "h_mm": 85,
+      "t_mm": 4,
+      "y_from_mm": 22,
+      "z_mm": -58
+    }
+  },
+  "nfc": {
+    "ring_r_outer_mm": 78,
+    "ring_r_inner_mm": 70,
+    "raise_mm": 0.6
+  },
+  "etch": {
+    "glyph_center_v_mm": -52,
+    "glyph_size_mm": 38,
+    "number_center_v_mm": -100,
+    "number_height_mm": 17,
+    "raise_mm": 0.4,
+    "font": "Helvetica Neue"
+  },
+  "species": [
+    {
+      "code": "ESC",
+      "name": "California poppy",
+      "latin": "Eschscholzia californica",
+      "glyph": "cup4"
+    },
+    {
+      "code": "LUP",
+      "name": "Sky lupine",
+      "latin": "Lupinus nanus",
+      "glyph": "spike"
+    },
+    {
+      "code": "ACH",
+      "name": "Yarrow",
+      "latin": "Achillea millefolium",
+      "glyph": "umbel"
+    },
+    {
+      "code": "CLA",
+      "name": "Farewell-to-spring",
+      "latin": "Clarkia amoena",
+      "glyph": "fan4"
+    },
+    {
+      "code": "LAY",
+      "name": "Tidy tips",
+      "latin": "Layia platyglossa",
+      "glyph": "ray"
+    },
+    {
+      "code": "SIS",
+      "name": "Blue-eyed grass",
+      "latin": "Sisyrinchium bellum",
+      "glyph": "star6"
+    }
+  ],
+  "truss": {
+    "front_node_offset_mm": 225,
+    "rear_node_offset_mm": 520,
+    "rear_rings": 1,
+    "tube_d_mm": 25,
+    "leg_d_mm": 48,
+    "node_d_mm": 42,
+    "front_leg_foot_x_mm": 430,
+    "front_leg_foot_y_mm": 60,
+    "rear_leg_foot_y_mm": 980
+  },
+  "base": {
+    "plate_w_mm": 1100,
+    "plate_d_mm": 1150,
+    "plate_t_mm": 20,
+    "foot_pad_d_mm": 160,
+    "foot_pad_t_mm": 12
+  },
+  "context": {
+    "figure_height_mm": 1750,
+    "figure_y_mm": -1350,
+    "figure_x_mm": 0,
+    "ground_size_mm": 12000
+  },
+  "materials": {
+    "mirror": "#E8EAEC",
+    "graphite": "#2B2D30",
+    "lime": "#D7E84A",
+    "etch": "#F2F3EE",
+    "ground": "#A7A39B",
+    "figure": "#D9D6D0",
+    "packet": "#F4F1E8"
+  }
+}

@@ -1,0 +1,5 @@
+.DS_Store
+*.3dmbak
+*.rhl
+__pycache__/
+export/scratch/
