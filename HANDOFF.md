@@ -25,15 +25,20 @@ Update this at the end of every session (Claude: `/handoff`; Gemini: `agents/han
 - Config (Cassius approved): antislop, good-quality and truth-keeper on Sonnet; the `rhino` MCP server only in the 4 projects that use it.
 
 ## Next step
-1. Once the limit resets: run good-quality on v52b and v45, then antislop and design-critic if anything changed. Fix, then show Cassius A v45 and B v52b side by side.
-2. **Option A v44:** rebuild with the shared fixes and no butterflies. Check: 54 drawers, 16 edge panels, NFC z 1150, about 1768 mm. Then review it and develop it to the same level as B (Cassius: "develop both equally").
-3. The raytraced presentation set (reflection, shadows, oak grain, figure, campus), for A and B.
+Cassius saw the unreviewed A v45 / B v52b captures (`renders/v45_v52b_side_by_side.jpg`) on 2026-12-07 and said "okay"; no design feedback yet. Everything is committed and pushed (`9f7671f`).
+
+1. **Review round** (once the subagent limit resets, Dec 10, 8am PT): good-quality, then antislop, then design-critic on A v45 and B v52b, one after another. Fix what they find, then show Cassius A and B side by side again.
+2. **Craft fixes, listed and not started** (Cassius 2026-12-07: "no - list them in the handoffs"; don't start them without his go-ahead):
+   - **A drawer close-up:** `Detail_Open` is framed for B, so in A the drawer face hides half the pouch label. Reframe it for A (a per-variant view or a shared framing).
+   - **B wavy board grooves:** the stave grooves look wobbly in captures, even with the finer `render_mesh` (max edge 40, tol 0.3). Find out whether it's the geometry or the display mesh, then fix it.
+   - **Person in the front views:** the figure (`context.figure_y_mm` -720) stands close to the camera in Front/Eye_View, so it reads oversized against the machine (A 1768 mm, B 1880 mm). Move it back or reframe.
+   - **Raytraced test:** one frame each of A and B with sun, shadows and a sky the mirror can reflect. It tests whether the dish reads as a mirror (the main concept) and whether B's engraved name casts a readable shadow.
+3. Also seen, not yet listed as fixes: A's blue sign is too small to read from the 3/4 view (the sign size is locked; ask before changing it). B's engraved name is faint in the viewport light (expected to read in the raytraced test).
+4. Then the full raytraced presentation set (reflection, shadows, oak grain, figure, campus) for A and B. Develop both equally (Cassius).
 
 ## Open questions for Cassius
-- The drawer 39 packet is boxed in by the drawer body (shows as a dark slot). Should the drawer present the packet differently?
-- The second burnt line, "VENDING MACHINE": keep it, or use something informative ("Native seed · tap to take one")?
-- Height: the oak is 1.88 m and the flowers 2.04 m, against "about 1.8 m".
 - The dish focal length drifted (600/2400 against the locked 700/2800); the edge zigzag against the half-hex rim lock (docs/design_brief_v43.md).
+- Do you want a backup of the local .3dm files (e.g. on iCloud)? They are not in git.
 
 ## Do not touch
 - Layers under `VEND::` and `CONTEXT::` are rebuilt by `scripts/build_vend.py`.
