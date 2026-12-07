@@ -36,3 +36,64 @@ Newest at the bottom. Superseded entries stay, marked SUPERSEDED.
   - the **structure is lime**, the same as the body;
   - it rises from a **low space-frame footing**, which replaces the blades.
 - 2026-12-07 (Cassius): **Thinner panel: yes.** Growth amount: **Claude's recommendation** (it climbs the left side to about 60% of the height, 2 cells wide at the base; the right side only roots, 1 cell low). **Rhino .3dm files stay local** (gitignored); versions rebuild from the scripts.
+- 2026-12-07 (Cassius, on v07): **"The space frame should be more random and should mimic plant growth; the NFC tile should be centred; more pods."** Then: **"density should range… like a cloud, and the actual structure should be embedded into that."** SUPERSEDES the v06/v07 grid space frame and footing. From the Q&A:
+  - **Two systems:** a fine rod **cloud** whose density follows a bush volume, with an embedded **skeleton** that carries the panel. It references **a bush, not a tree**: many stems from one crown.
+  - **The mirror rises from the bush.** The bush is **not symmetrical**.
+  - **NFC at dead centre** of the panel. The panel is a bit **narrower**.
+  - **Pods about 100 mm** across flats. **Overall about 1.8 m.**
+- 2026-12-07 (Claude, from the above; measured on v08): panel 848 × 1285 mm, 96 drawers + 30 edge panels; NFC at panel centre, z = 1150 mm; top 1804 mm. Bush grown by space colonization (`scripts/grow_bush.py`, seed 11):
+  - a 6-root crown under the panel, heavier to the left, with a lobe that comes forward under the lower edge;
+  - 20 tendons onto the backs of the pods;
+  - pipe-model taper, trunks to about 60 mm diameter;
+  - cloud of 1300 points, 4 mm rods.
+- 2026-12-07 (Cassius, v17 lock-in):
+  - **Dish curve + subtle dimple:** `focal_length_u_mm: 700`, `focal_length_v_mm: 2800` (~70 mm corner bow), `cell_sag_mm: 1.8 mm` so each hex follows the global paraboloid with a subtle tactile dimple.
+  - **Name on the machine:** `CXP Seeding Adventure` (larger) + `Vending Machine` (smaller), integrated directly into the lower-right `DarkAlu` hex surface (no separate plaque).
+  - **Rim & bush color:** **Dark graphite rim** (`#2B2D30`), **matte lime bush** (`#C8DA3A`).
+  - **Lower gradient:** Monochrome metal gradient (`DarkAlu → MidAlu → SteelAlu → Mirror`) with intentional size (`0.78–0.98×`, collision-free) and stepped depth (`2–20 mm`) variation.
+  - **Analytical front-crawling bush:** 3-density space frame with a continuous left-side trunk (`z = 450–800 mm` bridged), sweeping lower-front tendril across the `DarkAlu` zone, and left-edge climb, keeping active drawers and centered NFC clear.
+  - **Right-side creatures:** Small perched botanical-mechanical creatures on the right edge to balance the left-climbing bush asymmetry.
+  - **Glyphs & scale:** Expanded to 12 native California wildflower species (non-repeating distribution); physical model target scale **1:4**.
+- 2026-12-07 (Cassius, v19 Westworld lock-in):
+  - **Aesthetic & palette:** **Westworld (Lisa Joy & Jonathan Nolan)** — dark gunmetal/obsidian graphite (`#1F2227` / `#2B2D30`) rim, skeletal ribs, and rear spine; `#poetic` lime (`#C8DA3A` / `#7CFF4F`) strictly as a tiny surgical accent (< 3% surface: NFC ring, active drawer glow, joint pins, butterfly wing veins).
+  - **Structural language:** **Curved, tapering primary skeletal ribs** + **straight fine cross-bracing** (zero ball blobs), sweeping across the lower-left/lower-center `DarkAlu` front (`15–35 mm` proud), climbing the left edge to ~75% height, and cradling the rear spine.
+  - **Right-side creatures:** 2–3 **Pipevine Swallowtail** (*Battus philenor*) Westworld anatomical-mechanical butterflies (~130 mm wingspan, tailed hindwings) perched on the upper-right rim and mid-right edge.
+  - **Gradient & title:** Diagonal/organic monochrome metal gradient (`DarkAlu → MidAlu → SteelAlu → Mirror`); larger `"CXP Seeding Adventure"` + `"Vending Machine"` spanning 2–3 flush (`push = 0`) lower-right `DarkAlu` hexes.
+- 2026-12-07 (Cassius, on v43, in Claude session):
+  - **Frame stays behind and below the dish** as built in v43. SUPERSEDES the v19 "ribs sweep across the lower-left/lower-center front (15–35 mm proud)". (Cassius approved changing CLAUDE.md/AGENTS.md rule 5 to match, same day; done.)
+  - **Keep the blue signage strip** (concave-flush matte cobalt `#234B7A`, 258 × 74 × 6 mm, 4 standoffs). SUPERSEDES v17/v19 "name integrated into the lower-right DarkAlu hexes, no separate plaque".
+  - Open requests carried over from Antigravity: (1) be more intentional on design and craft and name the references in use; (2) say what would improve the design; (3) say whether the fix is material or the look of the structural lattice; (4) Option B: same concave dish nestled in a wooden lattice box with a light bezel over the concave area.
+- 2026-12-07 (Cassius, Option B choices): same concave hex dish set in a **wooden lattice box**. Lattice: **orthogonal joinery** (square slat grid, half-lap joints, kumiko-like). Bezel: **thin wood frame** (25–30 mm) following the dish rim, flush with the box face. Size: **snug + base** (~80 mm margin round the dish, box runs to the ground as a plinth, one cabinet). Wood: **pale oak / ash**. Built as variant B (`v44b`); v43 (variant A) stays intact.
+- 2026-12-07 (Cassius, Option B round 2, after design-critic "needs fixes" on v44b):
+  - **Side/back/plinth panels: orthogonal half-lap frame with a hex (kikko) kumiko infill** at the dish's cell pitch, tying box to dish.
+  - **Bezel bows with the dish:** follows the dish outline (hex edge, no black gaps) and its curve in depth (corners come forward).
+  - **Butterflies in B: one**, perched on the right side of the oak bezel near the top.
+  - **Sign in B: burnt/engraved into the bottom rail of the oak face** ("CXP Seeding Adventure" / "Vending Machine"). The blue strip stays in Option A (v43) only.
+  - **"Make it look realistic, like it can actually function, for modelling only":** roof cap with overhang, levelling feet, rear service door (hinges + lock), vented plinth, cable entry, solid panels behind the lattice, buildable timber sizes. Vending internals stay a simple housing (project rule).
+- 2026-12-07 (Cassius, after Claude's critique of A and B; SUPERSEDES parts of the round-2 entry above):
+  - **Butterflies removed from both A and B.**
+  - **Develop A and B equally** as two alternatives for the presentation.
+  - **Bezel flat**, its opening following the hex edge (no black gaps); the round-2 bowed bezel read as a padded cushion. SUPERSEDES "bow with the dish".
+  - **Hex only in the dish:** the box gets plain vertical oak slats. SUPERSEDES the kikko infill.
+
+## 2026-12-07 · Option B round 3 (after v46b failed all three reviews)
+- **Upright box, the dish tilts inside it.** Cassius: "i like 46b - but upright box, dish tilts and remove the boxy base at the bottom". SUPERSEDES the leaning wedge box of v44b–v46b. Keeps from v46b: the flat oak face whose opening follows the hex edge, quiet vertical slats, hex only in the dish, the burnt name, no butterflies.
+- **Remove the boxy base** (the 378 mm plinth with the black vent). SUPERSEDES "snug + base (80 mm margin with a plinth)", for the base part only.
+- **Planted roof:** a shallow tray of native wildflowers in the roof is Option B's own idea.
+- **Species:** Maidenhair fern (grows from spores, not seeds) is swapped for Phacelia (*Phacelia tanacetifolia*). Applies to A and B.
+- **Renders:** fix the geometry first with quick viewport captures; switch to raytraced renders with a sky image for the final set.
+- **Under the dish: the oak runs to the ground.** The face and sides carry straight down as one tall upright cabinet, with no separate base, no vent on the front and no seam. The burnt name sits below the dish. (Cassius picked this from three options: oak to ground, slim legs, floating on a kick.)
+- **v47b approved as the Option B direction.** Cassius (2026-12-07, after opening the v47b renders himself): "option b 47b LOOKS GREAT". The design-critic's form suggestions (splayed/charred reveal, denser planting, bigger dish, less tilt) are not adopted unless he asks for them.
+- **Next for B: small fixes only, then Option A** (Cassius, 2026-12-07). The fixes: centre the rear door, route the conduit inside, make the scupper a real spout, show the packet in the detail view. Then antislop and good-quality, then Option A.
+- **Sink the planting tray** so the rim ends flush with the oak top (Cassius, 2026-12-07). Takes the height from about 2.17 m to about 2.08 m at the flower tops.
+
+## 2026-12-07 · Option B round 4 (Cassius's answers to the v49b questions)
+- **Seed packet:** the drawer should present a packet "something like this". Cassius's reference image did not come through: ask again.
+- **Burnt name:** keep both lines ("CXP SEEDING ADVENTURE" / "VENDING MACHINE"), **make it bigger**, and **line the cut-in letters with metallic lime green** (replaces the charred floor).
+- **Height:** about 1.88 m of oak, with flowers to about 2.04 m, is fine. Closes the "about 1.8 m" question for B.
+- **Coloured reveal:** the walls of the reveal round the dish get colour, as a **"gradient collage of colors"** (Cassius, when offered one colour per side): yellow, pink, red and blue flow round the rim, and each wall facet takes a slightly different tone. For Option B this SUPERSEDES the "lime only" accent rule.
+- **Pollinator inlays** in the reveal walls, **inlaid in a 2nd colour**: **bumblebee, swallowtail butterfly, hummingbird**. (Butterflies return as flat inlays, at Cassius's request; the 3D butterflies stay removed.)
+- Cassius has not seen Option A this session; the v44 rebuild comes after this.
+- **Name: no lime.** Cassius (2026-12-07, after v50b): "remove the lime and have it be engrained into the machine, so that the void creates an opportunity to read the rest". The letters are cut into the oak and left empty (3 mm deep, so the shadow reads). SUPERSEDES the lime lining; the bigger size stays.
+- **Option A: butterfly perch ribs removed.** Cassius (2026-12-07, v44): "Remove both (Recommended)". The 2 right-side ribs and their 2 tie struts went with the butterflies; the frame stays heavier on the left.
+- **Name font: Helvetica Neue Bold.** Cassius (2026-12-07, during v51b): "make the text bolder and helevetic neue font". SUPERSEDES Avenir Next regular for the engraved name (v52b). Still cut into the oak, no fill.

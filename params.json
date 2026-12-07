@@ -1,70 +1,111 @@
 {
   "_note": "Single source of truth. mm, Z up, the front of the machine faces -Y. Read by scripts/build_vend.py.",
-  "version": "v07",
+  "version": "v45",
   "field": {
-    "width_mm": 959.0,
-    "height_mm": 1661.0,
-    "cell_flat_mm": 129,
-    "gap_mm": 8,
+    "width_mm": 636,
+    "height_mm": 1285.2,
+    "cell_flat_mm": 100,
+    "gap_mm": 6,
     "min_partial_area_frac": 0.15,
-    "_sizing": "width = 7 half-pitches and height = 7 row spacings each side, so the frame cuts through hex centres (clean half-hexes, no slivers)"
+    "_sizing": "width = 6 half-pitches each side (slimmer standing mirror), height = 7 row spacings each side: the frame cuts through hex centres"
   },
   "dish": {
-    "center_z_mm": 1010,
-    "focal_length_u_mm": 1300,
-    "focal_length_v_mm": 6000,
+    "center_z_mm": 1150,
+    "focal_length_u_mm": 600,
+    "focal_length_v_mm": 2400,
     "tilt_back_deg": 8,
-    "cell_sag_mm": 8,
-    "nfc_target_z_mm": 1150,
-    "nfc_offcentre_weight": 0.5
+    "cell_sag_mm": 1.8,
+    "nfc": "centre"
   },
   "cell": {
-    "mirror_thk_mm": 14,
-    "drawer_flat_mm": 116,
+    "mirror_thk_mm": 12,
+    "drawer_flat_mm": 88,
     "drawer_depth_mm": 22,
-    "housing_flat_outer_mm": 126,
+    "housing_flat_outer_mm": 97,
     "housing_wall_mm": 3,
     "housing_depth_mm": 30,
     "housing_front_setback_mm": 16,
-    "drawer_travel_mm": 45,
     "open_demo_uv_mm": [
       [
-        -137,
-        0
+        -106,
+        -92
       ]
     ],
     "tray": {
-      "half_width_mm": 36,
-      "y_from_mm": 10,
+      "half_width_mm": 28,
+      "y_from_mm": 8,
       "z_front_mm": -15,
       "z_back_mm": -34
     },
     "packet": {
-      "w_mm": 46,
-      "h_mm": 40,
+      "w_mm": 36,
+      "h_mm": 30,
       "t_mm": 2,
-      "y_from_mm": 11,
-      "z_mm": -22
+      "y_from_mm": 9,
+      "z_mm": -22,
+      "pouch": {
+        "_note": "Open-drawer seed pouch after Cassius's reference (2026-12-07): translucent crinkled silver pouch, spout cap, retro label with name, number, glyph and barcode. It rises above the drawer lip on purpose so it can be seen.",
+        "w_mm": 46,
+        "h_mm": 96,
+        "t_mm": 5,
+        "sink_mm": 26,
+        "shoulder_mm": 11,
+        "neck_w_frac": 0.62,
+        "corner_mm": 6,
+        "spout_r_mm": 5,
+        "spout_h_mm": 7,
+        "cap_r_mm": 6.5,
+        "cap_h_mm": 6,
+        "tilt_deg": 8,
+        "behind_face_frac": 0.22,
+        "label": {
+          "y_mm": [
+            22,
+            60
+          ],
+          "w_frac": 0.86,
+          "name_h_mm": 4.4,
+          "sub_h_mm": 2.4,
+          "glyph_mm": 11,
+          "bars": 13,
+          "bar_h_mm": 6,
+          "font": "Avenir Next Condensed"
+        }
+      }
+    },
+    "open_demo_travel_mm": 90,
+    "actuator": {
+      "barrel_flat_mm": 64,
+      "barrel_w_mm": [
+        -60,
+        -6
+      ],
+      "cap_flat_mm": 44,
+      "cap_w_mm": [
+        -72,
+        -58
+      ]
     }
   },
   "nfc": {
-    "ring_r_outer_mm": 39,
-    "ring_r_inner_mm": 35,
+    "ring_r_outer_mm": 30,
+    "ring_r_inner_mm": 27,
     "arc_radii_mm": [
-      8,
-      14,
-      20
+      6,
+      11,
+      16
     ],
-    "arc_band_mm": 2.4,
+    "arc_band_mm": 2.0,
     "raise_mm": 0.5
   },
   "etch": {
-    "glyph_center_v_mm": 4,
-    "glyph_size_mm": 32,
-    "number_center_v_mm": -37,
-    "number_height_mm": 11,
+    "glyph_center_v_mm": 3,
+    "glyph_size_mm": 25,
+    "number_center_v_mm": -29,
+    "number_height_mm": 8.5,
     "raise_mm": 0.6,
-    "font": "Helvetica Neue"
+    "font": "Helvetica Neue",
+    "glyph_shuffle_seed": 39
   },
   "species": [
     {
@@ -102,13 +143,49 @@
       "name": "Blue-eyed grass",
       "latin": "Sisyrinchium bellum",
       "glyph": "star6"
+    },
+    {
+      "code": "DOD",
+      "name": "Shooting star",
+      "latin": "Primula hendersonii",
+      "glyph": "bell3"
+    },
+    {
+      "code": "MIM",
+      "name": "Sticky monkeyflower",
+      "latin": "Diplacus aurantiacus",
+      "glyph": "trumpet"
+    },
+    {
+      "code": "EPI",
+      "name": "California fuchsia",
+      "latin": "Epilobium canum",
+      "glyph": "spiral"
+    },
+    {
+      "code": "CEA",
+      "name": "California lilac",
+      "latin": "Ceanothus thyrsiflorus",
+      "glyph": "cluster5"
+    },
+    {
+      "code": "IRI",
+      "name": "Douglas iris",
+      "latin": "Iris douglasiana",
+      "glyph": "iris3"
+    },
+    {
+      "code": "PHA",
+      "name": "Lacy phacelia",
+      "latin": "Phacelia tanacetifolia",
+      "glyph": "curl"
     }
   ],
   "context": {
     "figure_height_mm": 1750,
-    "figure_y_mm": -1350,
-    "figure_x_mm": 0,
-    "ground_size_mm": 12000
+    "figure_y_mm": -720,
+    "figure_x_mm": 760,
+    "ground_size_mm": 66000
   },
   "materials": {
     "mirror": {
@@ -127,9 +204,19 @@
       "roughness": 0.55
     },
     "etch": {
-      "color": "#F4F5F2",
+      "color": "#5E646C",
       "metallic": 0.0,
       "roughness": 0.6
+    },
+    "etch_light": {
+      "color": "#D4D8DE",
+      "metallic": 0.0,
+      "roughness": 0.55
+    },
+    "signage_strip": {
+      "color": "#234B7A",
+      "metallic": 0.2,
+      "roughness": 0.65
     },
     "drawer": {
       "color": "#BFC3C7",
@@ -142,9 +229,9 @@
       "roughness": 0.8
     },
     "glow": {
-      "color": "#F4FBFF",
-      "emission": "#EAF6FF",
-      "emission_strength": 1.5
+      "color": "#8E96A0",
+      "emission": "#7A8490",
+      "emission_strength": 0.45
     },
     "glow_select": {
       "color": "#7CFF4F",
@@ -162,54 +249,634 @@
       "roughness": 0.7
     },
     "structure": {
+      "color": "#23262B",
+      "metallic": 0.45,
+      "roughness": 0.42
+    },
+    "cloud": {
+      "color": "#2E3238",
+      "metallic": 0.55,
+      "roughness": 0.38
+    },
+    "dark_alu": {
+      "color": "#3A3E45",
+      "metallic": 0.85,
+      "roughness": 0.34
+    },
+    "mid_alu": {
+      "color": "#7D838A",
+      "metallic": 0.9,
+      "roughness": 0.22
+    },
+    "steel_alu": {
+      "color": "#BCC1C7",
+      "metallic": 0.96,
+      "roughness": 0.11
+    },
+    "surgical_lime": {
       "color": "#C8DA3A",
       "metallic": 0.0,
+      "roughness": 0.35,
+      "emission": "#8FA624"
+    },
+    "lawn": {
+      "color": "#647B4E",
+      "metallic": 0.0,
+      "roughness": 0.92
+    },
+    "foliage": {
+      "color": "#4A663B",
+      "metallic": 0.0,
+      "roughness": 0.85
+    },
+    "trunk": {
+      "color": "#5C4D3E",
+      "metallic": 0.0,
+      "roughness": 0.9
+    },
+    "sky": {
+      "color": "#BDD8EF",
+      "metallic": 0.0,
+      "roughness": 1.0,
+      "emission": "#9CC3E6"
+    },
+    "oak": {
+      "color": "#D9C29C",
+      "metallic": 0.0,
+      "roughness": 0.62
+    },
+    "ash_panel": {
+      "color": "#A58560",
+      "metallic": 0.0,
+      "roughness": 0.72
+    },
+    "steel_base": {
+      "color": "#2E2F31",
+      "metallic": 0.6,
+      "roughness": 0.5
+    },
+    "soil": {
+      "color": "#4A3626",
+      "metallic": 0.0,
+      "roughness": 0.95
+    },
+    "leaf": {
+      "color": "#5E7A45",
+      "metallic": 0.0,
+      "roughness": 0.85
+    },
+    "bloom_orange": {
+      "color": "#E8762B",
+      "metallic": 0.0,
       "roughness": 0.7
+    },
+    "bloom_violet": {
+      "color": "#5B57B8",
+      "metallic": 0.0,
+      "roughness": 0.7
+    },
+    "bloom_lavender": {
+      "color": "#9F92D6",
+      "metallic": 0.0,
+      "roughness": 0.7
+    },
+    "bloom_yellow": {
+      "color": "#F0D445",
+      "metallic": 0.0,
+      "roughness": 0.7
+    },
+    "pouch": {
+      "color": "#C6CBD1",
+      "metallic": 0.6,
+      "roughness": 0.32
+    },
+    "label": {
+      "color": "#EEE7D7",
+      "metallic": 0.0,
+      "roughness": 0.75
+    },
+    "ink": {
+      "color": "#26221F",
+      "metallic": 0.0,
+      "roughness": 0.8
+    }
+  },
+  "transition": {
+    "_note": "Lower monochrome metal gradient: DarkAlu -> MidAlu -> SteelAlu -> Mirror, with intentional collision-free size & depth variation and surface-integrated title.",
+    "dark_alu_max_z_mm": 720,
+    "mid_alu_max_z_mm": 830,
+    "steel_alu_max_z_mm": 930,
+    "fixed_scale_range": [
+      0.78,
+      0.98
+    ],
+    "fixed_push_range_mm": [
+      2.0,
+      20.0
+    ],
+    "signage_strip": {
+      "u_mm": 129.0,
+      "v_mm": -497.0,
+      "w_mm": 258.0,
+      "h_mm": 74.0,
+      "t_mm": 6.0,
+      "standoff_mm": 14.0,
+      "primary": "CXP SEEDING / ADVENTURE",
+      "primary_h_mm": 8.0,
+      "secondary": "VENDING MACHINE",
+      "secondary_h_mm": 5.6,
+      "raise_mm": 1.6
     }
   },
   "slab": {
-    "rim_w_mm": 10,
+    "rim_w_mm": 8,
     "front_ahead_of_corner_mm": 6,
-    "back_plate_t_mm": 8,
-    "back_gap_mm": 2,
-    "rim_depth_mm": 40,
-    "closed_back": false
+    "back_plate_t_mm": 5,
+    "back_gap_mm": 2
   },
   "glow": {
     "inner_inset_mm": 16,
-    "outer_extra_mm": -1,
+    "outer_extra_mm": -9,
     "behind_plate_mm": 0.8,
-    "select_cells_follow_open": true
+    "select_band_inset_mm": 2,
+    "select_band_w_mm": 3.5,
+    "select_band_raise_mm": 0.4
   },
-  "spaceframe": {
-    "grid_mm": 240,
-    "front_layer_gap_mm": 20,
-    "depth_top_mm": 140,
-    "depth_base_mm": 320,
-    "tube_d_mm": 22,
-    "node_d_mm": 36,
-    "growth": {
-      "left_bottom_cells": 2,
-      "right_bottom_cells": 1,
-      "drop_prob": 0.3,
-      "seed": 7,
-      "left_taper_to_v_frac": 0.85,
-      "right_taper_to_v_frac": 0.4
+  "bush": {
+    "_note": "Three-density space frame organised like an asymmetric bush the mirror rises from (Cassius 2026-12-07). Straight struts + ball nodes only. PRIMARY (heavy branching + rear spine) -> SECONDARY (medium triangulated core bays) -> TERTIARY (sparse outer cloud). Computed by scripts/grow_bush.py into scripts/out/bush_<version>.json.",
+    "seed": 11,
+    "blobs": [
+      {
+        "c": [
+          -180,
+          50,
+          260
+        ],
+        "r": [
+          480,
+          350,
+          290
+        ],
+        "w": 1.0
+      },
+      {
+        "c": [
+          -130,
+          -140,
+          260
+        ],
+        "r": [
+          340,
+          150,
+          240
+        ],
+        "w": 0.85
+      },
+      {
+        "c": [
+          -370,
+          -35,
+          620
+        ],
+        "r": [
+          150,
+          140,
+          280
+        ],
+        "w": 0.92
+      },
+      {
+        "c": [
+          -380,
+          -30,
+          1080
+        ],
+        "r": [
+          200,
+          190,
+          560
+        ],
+        "w": 0.95
+      },
+      {
+        "c": [
+          240,
+          60,
+          170
+        ],
+        "r": [
+          190,
+          200,
+          160
+        ],
+        "w": 0.55
+      },
+      {
+        "c": [
+          -40,
+          200,
+          1080
+        ],
+        "r": [
+          290,
+          180,
+          590
+        ],
+        "w": 0.92
+      },
+      {
+        "c": [
+          -80,
+          -125,
+          600
+        ],
+        "r": [
+          320,
+          110,
+          200
+        ],
+        "w": 0.9
+      },
+      {
+        "c": [
+          -290,
+          -105,
+          860
+        ],
+        "r": [
+          140,
+          95,
+          240
+        ],
+        "w": 0.85
+      }
+    ],
+    "drawer_min_z_mm": 830,
+    "noise_scale_mm": 280,
+    "noise_amp": 0.4,
+    "vertical_bias": 0.75,
+    "ground_min_z_mm": 45,
+    "keep_clear_in_front_of_panel_mm": 12,
+    "drawer_clearance_mm": 4,
+    "max_proud_of_panel_mm": 36,
+    "heavy": {
+      "roots": [
+        [
+          -330,
+          50,
+          0
+        ],
+        [
+          -200,
+          200,
+          0
+        ],
+        [
+          -250,
+          -90,
+          0
+        ],
+        [
+          -60,
+          -80,
+          0
+        ],
+        [
+          20,
+          120,
+          0
+        ],
+        [
+          -120,
+          40,
+          0
+        ],
+        [
+          200,
+          30,
+          0
+        ],
+        [
+          140,
+          -130,
+          0
+        ],
+        [
+          160,
+          170,
+          0
+        ]
+      ],
+      "crown_splay": 0.52,
+      "attractors": 420,
+      "attach_rows": 5,
+      "attach_cols": 4,
+      "attach_up_to_v_frac": 0.84,
+      "attach_behind_mm": 60,
+      "step_mm": 195,
+      "influence_mm": 490,
+      "kill_mm": 195,
+      "up_bias": 0.22,
+      "jitter": 0.2,
+      "max_turn_deg": 38,
+      "max_iter": 85,
+      "r_tip_mm": 13,
+      "pipe_exponent": 2.2,
+      "r_max_mm": 28,
+      "node_scale": 1.25,
+      "brace_max_mm": 320,
+      "brace_d_mm": 18,
+      "tie_k": 2,
+      "tie_max_mm": 230,
+      "brace_min_z_mm": 180,
+      "brace_per_node": 2,
+      "strut_classes_mm": [
+        28,
+        42,
+        58
+      ],
+      "attractor_gamma": 1.4,
+      "attractor_min_density": 0.28,
+      "prune_leaf_below_density": 0.3,
+      "inside_cloud_min_density": 0.08,
+      "node_clear_mm": 35
     },
-    "edge_setback_mm": 10
+    "medium": {
+      "candidates": 35000,
+      "s_core_mm": 155,
+      "s_fringe_mm": 230,
+      "spacing_gamma": 0.85,
+      "accept_frac": 0.88,
+      "keep_edge_factor": 1.42,
+      "density_cut": 0.42,
+      "min_z_mm": 70,
+      "clear_of_heavy_mm": 48,
+      "rod_d_core_mm": 17,
+      "rod_d_fringe_mm": 13,
+      "node_factor": 1.28,
+      "near_heavy_density": 0.82,
+      "near_heavy_mm": 160,
+      "tie_k": 2,
+      "tie_max_mm": 230
+    },
+    "fine": {
+      "candidates": 35000,
+      "s_core_mm": 210,
+      "s_fringe_mm": 340,
+      "spacing_gamma": 0.8,
+      "accept_frac": 0.85,
+      "keep_edge_factor": 1.38,
+      "density_cut": 0.12,
+      "min_z_mm": 80,
+      "clear_of_heavy_mm": 55,
+      "clear_of_medium_mm": 65,
+      "rod_d_core_mm": 9.0,
+      "rod_d_fringe_mm": 8.0,
+      "node_factor": 1.18,
+      "near_heavy_density": 0.6,
+      "near_heavy_mm": 140
+    },
+    "frame": {
+      "foot_scale": 1.25,
+      "foot_t_mm": 8,
+      "pad_flat_mm": 44,
+      "pad_t_mm": 6,
+      "attach_d_mm": 16
+    }
   },
-  "base": {
-    "x_min_mm": -900,
-    "x_max_mm": 660,
-    "y_min_mm": -300,
-    "y_max_mm": 780,
-    "grid_mm": 260,
-    "top_z_mm": 120,
-    "bottom_z_mm": 45,
-    "tube_d_mm": 24,
-    "node_d_mm": 38,
-    "foot_d_mm": 80,
-    "foot_t_mm": 26,
-    "connect_below_z_mm": 420
+  "reach": {
+    "_note": "ADA side reach limit, for reporting only; nothing is moved to satisfy it without Cassius",
+    "side_reach_max_mm": 1370
+  },
+  "fab": {
+    "model_scale": 0.25,
+    "_note": "1:4 physical model target scale (6.5 mm fine struts -> 1.625 mm in PLA)"
+  },
+  "variant": "A",
+  "option_b": {
+    "_note": "Option B round 3 (Cassius 2026-12-07): upright oak cabinet, the dish tilts back inside it behind a reveal that follows the hex edge; oak runs to the ground (no plinth); planted wildflower roof. No butterflies.",
+    "version": "v52b",
+    "margin_mm": 80,
+    "bezel_clear_mm": 6,
+    "face_t_mm": 40,
+    "face_clear_mm": 10,
+    "reveal_wall_mm": 18,
+    "reveal_behind_cell_mm": 8,
+    "stave_pitch_mm": 62,
+    "stave_groove_mm": [
+      3,
+      2
+    ],
+    "edge_chamfer_mm": 3,
+    "base_gap_mm": 15,
+    "base_recess_mm": 15,
+    "post_mm": 44,
+    "slat_w_mm": 18,
+    "slat_d_mm": 24,
+    "slat_pitch_mm": 62,
+    "panel_t_mm": 12,
+    "back_clear_mm": 40,
+    "barrel_rear_w_mm": -150,
+    "batten_mm": [
+      40,
+      30
+    ],
+    "batten_v_mm": [
+      -360,
+      360
+    ],
+    "standoff_mm": 22,
+    "liner_t_mm": 6,
+    "door": {
+      "gap_mm": 3,
+      "frame_mm": 36,
+      "kick_h_mm": 160,
+      "hinge_z_mm": [
+        420,
+        1000,
+        1580
+      ],
+      "hinge_knuckle_mm": [
+        14,
+        70
+      ],
+      "lock_z_mm": 1050,
+      "lock_rose_mm": [
+        32,
+        8
+      ],
+      "lock_barrel_mm": [
+        18,
+        6
+      ]
+    },
+    "cable_gland_mm": [
+      32,
+      60
+    ],
+    "roof": {
+      "rim_t_mm": 30,
+      "soil_below_rim_mm": 25,
+      "chamfer_mm": 6,
+      "scupper_mm": [
+        30,
+        20,
+        38
+      ],
+      "tray_floor_clear_mm": 2,
+      "_note": "Tray sunk into the box (Cassius 2026-12-07): rim top = oak top; tray depth = room above the reveal's top",
+      "scupper_sheet_mm": 3,
+      "scupper_lip_drop_mm": 8
+    },
+    "plants": {
+      "seed": 11,
+      "edge_clear_mm": 20,
+      "tuft_spacing_mm": 40,
+      "tuft_leaves": [
+        4,
+        7
+      ],
+      "leaf_mm": [
+        24,
+        8,
+        4
+      ],
+      "leaf_out_mm": 14,
+      "leaf_rise_mm": [
+        20,
+        34
+      ],
+      "leaf_tilt_deg": 35,
+      "stems": 30,
+      "stem_d_mm": 4,
+      "h_mm": [
+        60,
+        160
+      ],
+      "lean_mm": 30,
+      "heads": {
+        "cup": {
+          "ring_mm": 11,
+          "petal_mm": [
+            14,
+            9,
+            3
+          ],
+          "tilt_deg": 45
+        },
+        "spike": {
+          "len_mm": 80,
+          "buds": 6,
+          "bud_r_mm": [
+            9,
+            3.6
+          ]
+        },
+        "curl": {
+          "r_mm": [
+            26,
+            13.5
+          ],
+          "buds": 6,
+          "bud_r_mm": [
+            7,
+            4
+          ]
+        },
+        "ray": {
+          "r_mm": 17,
+          "t_mm": 3.5
+        }
+      },
+      "kinds": [
+        [
+          "cup",
+          "bloom_orange",
+          "ESC"
+        ],
+        [
+          "spike",
+          "bloom_violet",
+          "LUP"
+        ],
+        [
+          "curl",
+          "bloom_lavender",
+          "PHA"
+        ],
+        [
+          "ray",
+          "bloom_yellow",
+          "LAY"
+        ]
+      ],
+      "_note": "Low leaf mat over the whole tray (mounds just above the flush rim) with fewer flowering stems (antislop v48b)."
+    },
+    "batten_gap_mm": 12,
+    "conduit_below_ground_mm": 150,
+    "name_text": [
+      [
+        "CXP SEEDING ADVENTURE",
+        40,
+        24
+      ],
+      [
+        "VENDING MACHINE",
+        21,
+        -26
+      ]
+    ],
+    "name_font": "Helvetica Neue",
+    "name_depth_mm": 3.0,
+    "name_height_frac": 0.62,
+    "reveal_colour": {
+      "_note": "Cassius 2026-12-07: a 'gradient collage of colors' on the reveal walls; anchors by angle round the dish (deg, 0 = right, 90 = top)",
+      "liner_t_mm": 1.5,
+      "anchors": [
+        [
+          90,
+          "#F2C230"
+        ],
+        [
+          0,
+          "#E8609A"
+        ],
+        [
+          -90,
+          "#D63A2C"
+        ],
+        [
+          180,
+          "#3A6BC8"
+        ]
+      ],
+      "jitter_turn": 0.045,
+      "jitter_light": 0.09,
+      "seed": 5,
+      "roughness": 0.55
+    },
+    "pollinators": {
+      "_note": "Cassius 2026-12-07: bumblebee, swallowtail, hummingbird, inlaid in a 2nd colour on the reveal walls",
+      "kinds": [
+        "bee",
+        "butterfly",
+        "hummingbird"
+      ],
+      "each": 2,
+      "min_depth_mm": 95,
+      "size_mm_max": 56,
+      "fit": [
+        0.8,
+        0.55
+      ],
+      "inlay_mm": 0.4
+    },
+    "name_bold": true
+  },
+  "render_mesh": {
+    "_note": "display/render mesh for captures; the face panel's stave grooves wobbled at Rhino's default (v51b)",
+    "max_edge_mm": 40,
+    "tolerance_mm": 0.3,
+    "angle_deg": 10
   }
 }
