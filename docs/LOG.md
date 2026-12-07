@@ -29,3 +29,11 @@ Newest at the bottom. One entry per step: date, agent, what changed, files, next
 - Open from the v02 critique (for Cassius): thin edge band instead of a box frame; lime on all glyphs vs frosted-white glyphs; a focal-point cue toward the visitor.
 - Files: rhino/seeding_vend_v04.3dm, renders/v04_wip_*.
 - Next: Phase 2 materials + Rhino render, then design-critic, antislop and good-quality before showing renders.
+
+## 2026-12-07 · Claude · v05 lime monolith
+- Q&A with Cassius (see decisions). Built v05: a 169 mm deep matte-lime slab (25 mm rim, closed back), 84 dimpled mirror pods (8 mm sag) + 28 edge half-pods + graphite NFC, white seam glow on every full pod, green glow on the selected pod, two 12 mm blade legs.
+- New scripts/setup_render.py: a render material per params.materials entry, assigned per object, plus sun (Berkeley, 16:30 in April), skylight and named views (Hero_3Q, Front_Reflection, Side, Detail_Open).
+- Mistake fixed in the same session: PBR values set through Material.ToPhysicallyBased() did not show in Rendered mode (everything grey). Switched to the standard diffuse/reflectivity/emission fields and verified SV_body resolves to (200,218,58).
+- Measured: 1808 mm tall, NFC at z 1185, slab 169 mm deep.
+- Files: rhino/seeding_vend_v05.3dm, renders/v05_wip_hero3q_rendered.jpg, scripts/build_vend_v04.py (archived).
+- Next: an outdoor environment so the mirrors reflect sky and trees, a better scale figure, the look reviewers, then presentation renders.

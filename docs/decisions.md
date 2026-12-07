@@ -23,3 +23,10 @@ Newest at the bottom. Superseded entries stay, marked SUPERSEDED.
   - a slim profile: the curve is stronger across the width (focal 1300) than along the height (focal 6000), so the corners come 99 mm forward and the frame is 120 mm deep;
   - NFC in the centre-line cell nearest 1150 mm (built at 1091 mm).
 - 2026-12-07 (Cassius, on v03): **"Good, now make it human height, vending machine height."** v04: 1818 mm tall (a standard vending machine is about 72 in / 1830 mm), frame opening 959 × 1661 mm, 129 mm cells sized so the frame cuts through hex centres (clean half-hexes, no slivers). 84 drawers + 28 edge half-cells + NFC (at 1185 mm, inside the 1220 mm forward-reach limit). Standing-mirror lean, slim frame and curvature carried over from v03.
+- 2026-12-07 (Cassius, design Q&A after v04, "I'm not seeing what I like"):
+  - **Aesthetic:** tech-ish, sterile. **Character:** a monolith, still built from hexagons.
+  - **Pods:** each one a visible dimple. **Light:** a subtle seam glow around every pod; the selected pod flashes green.
+  - **Body:** matte lime (pink and white were the other candidates). **Edge:** a light slab edge that the structural frame will later "take over like organic growth"; v05 keeps the edge clean.
+  - **Legs:** two thin blades. **Stance:** keep the 8° lean.
+  - **Later element:** creatures as extensions of the structure onto the frame.
+  - Follows from this: the etched glyphs and numbers turn frosted white (the lime moved to the body). The truss is removed (monolith); the back is closed.

@@ -1,6 +1,6 @@
 {
   "_note": "Single source of truth. mm, Z up, the front of the machine faces -Y. Read by scripts/build_vend.py.",
-  "version": "v04",
+  "version": "v05",
   "field": {
     "width_mm": 959.0,
     "height_mm": 1661.0,
@@ -14,22 +14,17 @@
     "focal_length_u_mm": 1300,
     "focal_length_v_mm": 6000,
     "tilt_back_deg": 8,
-    "cell_sag_mm": 2,
+    "cell_sag_mm": 8,
     "nfc_target_z_mm": 1150
   },
-  "frame": {
-    "member_w_mm": 35,
-    "front_ahead_of_corner_mm": 6,
-    "depth_mm": 120
-  },
   "cell": {
-    "mirror_thk_mm": 8,
+    "mirror_thk_mm": 14,
     "drawer_flat_mm": 116,
     "drawer_depth_mm": 45,
     "housing_flat_outer_mm": 126,
     "housing_wall_mm": 3,
     "housing_depth_mm": 60,
-    "housing_front_setback_mm": 10,
+    "housing_front_setback_mm": 16,
     "drawer_travel_mm": 60,
     "open_demo_uv_mm": [
       [
@@ -67,7 +62,7 @@
     "glyph_size_mm": 32,
     "number_center_v_mm": -37,
     "number_height_mm": 11,
-    "raise_mm": 0.3,
+    "raise_mm": 0.6,
     "font": "Helvetica Neue"
   },
   "species": [
@@ -108,33 +103,6 @@
       "glyph": "star6"
     }
   ],
-  "truss": {
-    "front_cols_u_mm": [
-      -380,
-      -127,
-      127,
-      380
-    ],
-    "front_rows_v_mm": [
-      -700,
-      -233,
-      233,
-      700
-    ],
-    "front_node_behind_surface_mm": 95,
-    "rear_layer_offset_mm": 260,
-    "tube_d_mm": 20,
-    "node_d_mm": 32,
-    "leg_d_mm": 40,
-    "front_leg_foot_x_mm": 500,
-    "front_leg_foot_y_mm": -120,
-    "rear_leg_foot_x_mm": 380,
-    "rear_leg_foot_y_mm": 700
-  },
-  "base": {
-    "foot_pad_d_mm": 140,
-    "foot_pad_t_mm": 20
-  },
   "context": {
     "figure_height_mm": 1750,
     "figure_y_mm": -1350,
@@ -142,12 +110,79 @@
     "ground_size_mm": 12000
   },
   "materials": {
-    "mirror": "#E8EAEC",
-    "graphite": "#2B2D30",
-    "lime": "#D7E84A",
-    "etch": "#F2F3EE",
-    "ground": "#A7A39B",
-    "figure": "#D9D6D0",
-    "packet": "#D7E84A"
+    "mirror": {
+      "color": "#E9EBED",
+      "metallic": 1.0,
+      "roughness": 0.04
+    },
+    "body": {
+      "color": "#C8DA3A",
+      "metallic": 0.0,
+      "roughness": 0.75
+    },
+    "graphite": {
+      "color": "#2B2D30",
+      "metallic": 0.0,
+      "roughness": 0.55
+    },
+    "etch": {
+      "color": "#F4F5F2",
+      "metallic": 0.0,
+      "roughness": 0.6
+    },
+    "drawer": {
+      "color": "#BFC3C7",
+      "metallic": 0.6,
+      "roughness": 0.35
+    },
+    "packet": {
+      "color": "#F4F1E8",
+      "metallic": 0.0,
+      "roughness": 0.8
+    },
+    "glow": {
+      "color": "#F4FBFF",
+      "emission": "#EAF6FF",
+      "emission_strength": 1.5
+    },
+    "glow_select": {
+      "color": "#7CFF4F",
+      "emission": "#5CFF2E",
+      "emission_strength": 3.0
+    },
+    "blade": {
+      "color": "#C8DA3A",
+      "metallic": 0.0,
+      "roughness": 0.75
+    },
+    "ground": {
+      "color": "#A7A39B",
+      "metallic": 0.0,
+      "roughness": 0.9
+    },
+    "figure": {
+      "color": "#D9D6D0",
+      "metallic": 0.0,
+      "roughness": 0.7
+    }
+  },
+  "slab": {
+    "rim_w_mm": 25,
+    "front_ahead_of_corner_mm": 6,
+    "back_plate_t_mm": 12,
+    "back_gap_mm": 2
+  },
+  "blades": {
+    "x_inset_mm": 200,
+    "t_mm": 12,
+    "front_ahead_mm": 30,
+    "foot_behind_slab_mm": 420,
+    "rise_on_back_v_mm": -250
+  },
+  "glow": {
+    "inner_inset_mm": 16,
+    "outer_extra_mm": -1,
+    "behind_plate_mm": 0.8,
+    "select_cells_follow_open": true
   }
 }

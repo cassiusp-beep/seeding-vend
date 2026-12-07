@@ -1,6 +1,8 @@
-# SEEDING Vend: parametric build for Rhino 8 (v03: standing-mirror proportion, rectangular frame, clipped hex field).
+# SEEDING Vend: parametric build for Rhino 8.
+# v05: lime monolith slab, concave field of dimpled mirror pods, seam glow, two blade legs, 8 deg lean.
 # Reads ../params.json and rebuilds everything on the VEND:: and CONTEXT:: layers.
 # Run in Rhino:  VEND_REPO = r"<repo>"; exec(open(VEND_REPO + "/scripts/build_vend.py").read())
+# Then:          exec(open(VEND_REPO + "/scripts/setup_render.py").read())   (materials, light, views)
 # Units mm, Z up, the front of the machine faces -Y. IronPython 2 and CPython 3 safe (no f-strings).
 
 import json, math, os
@@ -31,16 +33,18 @@ def hexcolor(h):
     return System.Drawing.Color.FromArgb(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
 
 M = P["materials"]
-LAYERS = [
-    ("VEND::Mirror", M["mirror"]), ("VEND::Etch", M["lime"]), ("VEND::NFC", M["graphite"]),
-    ("VEND::Drawers", "#8A8D91"), ("VEND::Packet", M["packet"]), ("VEND::Housings", M["graphite"]),
-    ("VEND::Frame", M["graphite"]), ("VEND::Truss", M["graphite"]), ("VEND::Base", M["graphite"]),
-    ("CONTEXT::Figure", M["figure"]), ("CONTEXT::Ground", M["ground"]),
+LAYERS = [  # (path, material key in params.materials)
+    ("VEND::Mirror", "mirror"), ("VEND::Etch", "etch"), ("VEND::NFC", "graphite"),
+    ("VEND::Drawers", "drawer"), ("VEND::Packet", "packet"), ("VEND::Body", "body"),
+    ("VEND::Glow", "glow"), ("VEND::Glow_Select", "glow_select"), ("VEND::Legs", "blade"),
+    ("CONTEXT::Figure", "figure"), ("CONTEXT::Ground", "ground"),
 ]
+LEGACY = ["VEND::Housings", "VEND::Frame", "VEND::Truss", "VEND::Base"]   # v01-v04 layers, emptied and removed
 
 def ensure_layer(path, color):
     idx = doc.Layers.FindByFullPath(path, -1)
     if idx >= 0:
+        doc.Layers[idx].Color = hexcolor(color)
         return idx
     parent_name, child_name = path.split("::")
     pidx = doc.Layers.FindByFullPath(parent_name, -1)
@@ -54,9 +58,16 @@ def ensure_layer(path, color):
     lay.Color = hexcolor(color)
     return doc.Layers.Add(lay)
 
+for path in LEGACY:
+    idx = doc.Layers.FindByFullPath(path, -1)
+    if idx >= 0:
+        for o in doc.Objects.FindByLayer(doc.Layers[idx]) or []:
+            doc.Objects.Delete(o, True)
+        doc.Layers.Delete(idx, True)
+
 LIDX = {}
-for path, col in LAYERS:
-    LIDX[path] = ensure_layer(path, col)
+for path, mkey in LAYERS:
+    LIDX[path] = ensure_layer(path, M[mkey]["color"])
     for o in doc.Objects.FindByLayer(doc.Layers[LIDX[path]]) or []:
         doc.Objects.Delete(o, True)
 
@@ -161,11 +172,11 @@ D = P["dish"]
 t = math.radians(D["tilt_back_deg"])
 A = G.Vector3d(0, -math.cos(t), math.sin(t))   # dish axis, toward the viewer and slightly up
 X = G.Vector3d(1, 0, 0)                          # viewer's right
-U = G.Vector3d.CrossProduct(A, X)                # dish "up", tipped back
+U = G.Vector3d.CrossProduct(A, X)                # slab "up", leaning back
 C = G.Point3d(0, 0, D["center_z_mm"])
-FU = float(D["focal_length_u_mm"])   # curvature across the width
-FV = float(D["focal_length_v_mm"])   # gentler curvature along the height (keeps the frame slim)
-FP = G.Plane(C, X, U)                            # frame plane; its normal is A
+FU = float(D["focal_length_u_mm"])               # curvature across the width
+FV = float(D["focal_length_v_mm"])               # gentler curvature along the height (keeps the slab slim)
+FP = G.Plane(C, X, U)                            # slab plane; its normal is A
 
 def w_of(u, v):
     return u * u / (4.0 * FU) + v * v / (4.0 * FV)
@@ -182,11 +193,10 @@ def tile_plane(u, v, push=0.0):
     n = dish_normal(u, v)
     xa = X - n * (X * n)
     xa.Unitize()
-    pl = G.Plane(dish_point(u, v) + n * push, xa, G.Vector3d.CrossProduct(n, xa))
-    return pl
+    return G.Plane(dish_point(u, v) + n * push, xa, G.Vector3d.CrossProduct(n, xa))
 
 
-# ---------------------------------------------------------------- hex field, clipped to the rectangle
+# ---------------------------------------------------------------- pod field, clipped to the rectangle
 FD = P["field"]
 W2, H2 = FD["width_mm"] / 2.0, FD["height_mm"] / 2.0
 flat = FD["cell_flat_mm"]
@@ -219,7 +229,6 @@ open_cells = set()
 for (ou, ov) in CE["open_demo_uv_mm"]:
     open_cells.add(id(min(fulls, key=lambda c: (c["u"] - ou) ** 2 + (c["v"] - ov) ** 2)))
 
-# clip volume: the frame opening, extruded along the dish axis
 CLIP = box(FP, -W2 + g2, W2 - g2, -H2 + g2, H2 - g2, -3000, 3000, "clip box")
 
 
@@ -279,36 +288,47 @@ def number_breps(text, pl):
     return planar(list(te.CreateCurves(DS, False, 1.0, 0.0)), "number " + text)
 
 
-# ---------------------------------------------------------------- cells
+# ---------------------------------------------------------------- pods
 thk = CE["mirror_thk_mm"]
 sag = D["cell_sag_mm"]
 R_cell = ((flat / SQ3 + 4.0) ** 2 + sag ** 2) / (2.0 * sag)
 
 def dish_depth(r):
+    """Height of the dimpled face at radius r from the pod centre (0 at the rim, -sag at the centre)."""
     return (R_cell - sag) - math.sqrt(R_cell ** 2 - r ** 2)
 
+GL = P["glow"]
 h_out = CE["housing_flat_outer_mm"]
 h_in = h_out - 2 * CE["housing_wall_mm"]
 hz0 = -CE["housing_front_setback_mm"]
 hz1 = hz0 - CE["housing_depth_mm"]
 species = P["species"]
-count = {"full": 0, "edge": 0, "etch": 0}
+count = {"full": 0, "edge": 0, "etch": 0, "glow": 0}
+
+def glow_ring(pl, layer, name):
+    w = -thk - GL["behind_plate_mm"]
+    ring = planar([hex_curve(pl, flat + FD["gap_mm"] + GL["outer_extra_mm"], w),
+                   hex_curve(pl, flat - GL["inner_inset_mm"], w)], "glow " + name)
+    for b in ring:
+        add(b, layer, name + "_glow")
+    count["glow"] += 1
 
 for c in cells:
     pl = tile_plane(c["u"], c["v"])
     is_nfc = c is nfc
-    tag = "nfc" if is_nfc else ("cell{0:02d}".format(c["num"]) if c["full"] else
+    tag = "nfc" if is_nfc else ("pod{0:02d}".format(c["num"]) if c["full"] else
                                 "edge_u{0:.0f}_v{1:.0f}".format(c["u"], c["v"]))
 
     hs = diff(prism(pl, h_out, hz1, hz0, "housing outer"),
               [prism(pl, h_in, hz1 + CE["housing_wall_mm"], hz0 + 1.0, "housing inner")], "housing " + tag)
     if not c["full"]:
         hs = inter(hs, CLIP, "clip housing " + tag)
-    add(hs, "VEND::Housings", tag + "_housing")
+    add(hs, "VEND::Body", tag + "_housing")
 
     if is_nfc:
         NF = P["nfc"]
         add(prism(pl, flat, -thk, 0, "nfc plate"), "VEND::NFC", "nfc_plate")
+        glow_ring(pl, "VEND::Glow", "nfc")
         rz = NF["raise_mm"]
         for b in planar([G.Circle(sub_plane(pl, 0, 0, rz), NF["ring_r_outer_mm"]).ToNurbsCurve(),
                          G.Circle(sub_plane(pl, 0, 0, rz), NF["ring_r_inner_mm"]).ToNurbsCurve()], "nfc ring"):
@@ -327,21 +347,23 @@ for c in cells:
         continue
 
     if not c["full"]:
-        # edge panel: fixed mirror, clipped flush to the frame
         plate = prism(pl, flat, -thk, 0, "edge plate")
         sph = G.Sphere(at(pl, 0, 0, R_cell - sag), R_cell).ToBrep()
-        plate = inter(diff(plate, [sph], "edge dish"), CLIP, "clip " + tag)
+        plate = inter(diff(plate, [sph], "edge dimple"), CLIP, "clip " + tag)
         add(plate, "VEND::Mirror", tag + "_mirror", {"role": "edge panel", "area_frac": round(c["frac"], 2)})
         count["edge"] += 1
         continue
 
     sp = species[(c["num"] - 1) % len(species)]
-    user = {"cell": c["num"], "species": sp["name"], "latin": sp["latin"], "code": sp["code"]}
-    mp = tile_plane(c["u"], c["v"], CE["drawer_travel_mm"] if id(c) in open_cells else 0.0)
+    user = {"pod": c["num"], "species": sp["name"], "latin": sp["latin"], "code": sp["code"]}
+    is_open = id(c) in open_cells
+    mp = tile_plane(c["u"], c["v"], CE["drawer_travel_mm"] if is_open else 0.0)
 
     plate = prism(mp, flat, -thk, 0, "plate " + tag)
-    plate = diff(plate, [G.Sphere(at(mp, 0, 0, R_cell - sag), R_cell).ToBrep()], "dish " + tag)
+    plate = diff(plate, [G.Sphere(at(mp, 0, 0, R_cell - sag), R_cell).ToBrep()], "dimple " + tag)
     add(plate, "VEND::Mirror", tag + "_mirror", user)
+    # seam glow stays at the closed position; the selected pod glows green
+    glow_ring(pl, "VEND::Glow_Select" if is_open else "VEND::Glow", tag)
 
     body = prism(mp, CE["drawer_flat_mm"], -thk - CE["drawer_depth_mm"], -thk + 1.0, "drawer " + tag)
     tr = CE["tray"]
@@ -353,82 +375,43 @@ for c in cells:
             pk["z_mm"] - pk["t_mm"], pk["z_mm"], "packet"), "VEND::Packet", tag + "_packet", user)
 
     gv, nv = ET["glyph_center_v_mm"], ET["number_center_v_mm"]
-    for b in planar(glyph(sp["glyph"], sub_plane(mp, 0, gv, dish_depth(abs(gv)) + ET["raise_mm"]),
+    g_r = abs(gv) + ET["glyph_size_mm"] / 2.0
+    n_r = abs(nv) + ET["number_height_mm"]
+    for b in planar(glyph(sp["glyph"], sub_plane(mp, 0, gv, dish_depth(g_r) + ET["raise_mm"]),
                           ET["glyph_size_mm"]), "glyph " + tag):
         add(b, "VEND::Etch", tag + "_glyph", user)
         count["etch"] += 1
-    for b in number_breps("{0:02d}".format(c["num"]), sub_plane(mp, 0, nv, dish_depth(abs(nv)) + ET["raise_mm"])):
+    for b in number_breps("{0:02d}".format(c["num"]), sub_plane(mp, 0, nv, dish_depth(n_r) + ET["raise_mm"])):
         add(b, "VEND::Etch", tag + "_number", user)
     count["full"] += 1
 
 
-# ---------------------------------------------------------------- rectangular frame
-FR = P["frame"]
-mw = FR["member_w_mm"]
-w_front = w_of(W2, H2) + FR["front_ahead_of_corner_mm"]
-w_back = w_front - FR["depth_mm"]
-frame = diff(box(FP, -W2 - mw, W2 + mw, -H2 - mw, H2 + mw, w_back, w_front, "frame outer"),
-             [box(FP, -W2, W2, -H2, H2, w_back - 5, w_front + 5, "frame inner")], "frame")
-add(frame, "VEND::Frame", "frame")
+# ---------------------------------------------------------------- monolith slab: thin rim + closed back
+SL = P["slab"]
+rw = SL["rim_w_mm"]
+w_front = w_of(W2, H2) + SL["front_ahead_of_corner_mm"]
+back_front = hz1 - SL["back_gap_mm"]                 # just behind the deepest (centre) housing
+w_back = back_front - SL["back_plate_t_mm"]
+rim = diff(box(FP, -W2 - rw, W2 + rw, -H2 - rw, H2 + rw, back_front - 1.0, w_front, "rim outer"),
+           [box(FP, -W2, W2, -H2, H2, back_front - 5, w_front + 5, "rim inner")], "rim")
+add(rim, "VEND::Body", "slab_rim")
+add(box(FP, -W2 - rw, W2 + rw, -H2 - rw, H2 + rw, w_back, back_front, "back plate"), "VEND::Body", "slab_back")
 
 
-# ---------------------------------------------------------------- space frame behind the dish
-TR = P["truss"]
-cols, rows = TR["front_cols_u_mm"], TR["front_rows_v_mm"]
-def front_node(u, v):
-    return dish_point(u, v) - dish_normal(u, v) * TR["front_node_behind_surface_mm"]
-def rear_node(u, v):
-    return dish_point(u, v) - dish_normal(u, v) * (TR["front_node_behind_surface_mm"] + TR["rear_layer_offset_mm"])
-
-FN = {}
-for i, u in enumerate(cols):
-    for j, v in enumerate(rows):
-        FN[(i, j)] = front_node(u, v)
-RN = {}
-for i in range(len(cols) - 1):
-    for j in range(len(rows) - 1):
-        RN[(i, j)] = rear_node((cols[i] + cols[i + 1]) / 2.0, (rows[j] + rows[j + 1]) / 2.0)
-
-tubes = []
-for (i, j) in FN:
-    if (i + 1, j) in FN: tubes.append((FN[(i, j)], FN[(i + 1, j)]))
-    if (i, j + 1) in FN: tubes.append((FN[(i, j)], FN[(i, j + 1)]))
-for (i, j) in RN:
-    for (a, b) in ((i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1)):
-        tubes.append((RN[(i, j)], FN[(a, b)]))
-    if (i + 1, j) in RN: tubes.append((RN[(i, j)], RN[(i + 1, j)]))
-    if (i, j + 1) in RN: tubes.append((RN[(i, j)], RN[(i, j + 1)]))
-# struts from the perimeter front nodes out to the back of the frame members
-mid = mw / 2.0
-for (i, j), p in FN.items():
-    u, v = cols[i], rows[j]
-    if i in (0, len(cols) - 1):
-        tubes.append((p, at(FP, math.copysign(W2 + mid, u), v, w_back)))
-    if j in (0, len(rows) - 1):
-        tubes.append((p, at(FP, u, math.copysign(H2 + mid, v), w_back)))
-for k, (a, b) in enumerate(tubes):
-    add(pipe(a, b, TR["tube_d_mm"], "tube"), "VEND::Truss", "tube{0:03d}".format(k))
-for key, p in list(FN.items()) + list(RN.items()):
-    add(G.Sphere(p, TR["node_d_mm"] / 2.0).ToBrep(), "VEND::Truss", "node")
-
-# legs: front pair from the frame's bottom corners, rear pair (an A-frame) from the middle rear nodes
-BA = P["base"]
-top_z = BA["foot_pad_t_mm"]
-feet = []
+# ---------------------------------------------------------------- two blade legs
+BL = P["blades"]
+vb = -(H2 + rw)
 for s in (-1, 1):
-    corner = at(FP, s * (W2 + mid), -(H2 + mid), w_back)
-    foot = G.Point3d(s * TR["front_leg_foot_x_mm"], TR["front_leg_foot_y_mm"], top_z + TR["leg_d_mm"] / 2.0)
-    add(pipe(corner, foot, TR["leg_d_mm"], "front leg"), "VEND::Truss", "leg_front_{0}".format("R" if s > 0 else "L"))
-    feet.append(foot)
-    jm = (len(rows) - 1) // 2
-    attach = RN[(0 if s < 0 else len(cols) - 2, jm)]
-    rfoot = G.Point3d(s * TR["rear_leg_foot_x_mm"], TR["rear_leg_foot_y_mm"], top_z + TR["leg_d_mm"] / 2.0)
-    add(pipe(attach, rfoot, TR["leg_d_mm"], "rear leg"), "VEND::Truss", "leg_rear_{0}".format("R" if s > 0 else "L"))
-    feet.append(rfoot)
-for k, f in enumerate(feet):
-    cyl = G.Cylinder(G.Circle(G.Plane(G.Point3d(f.X, f.Y, 0), G.Vector3d.ZAxis), BA["foot_pad_d_mm"] / 2.0),
-                     BA["foot_pad_t_mm"])
-    add(cyl.ToBrep(True, True), "VEND::Base", "foot_pad{0}".format(k))
+    x = s * (W2 + rw - BL["x_inset_mm"])
+    bf = at(FP, x, vb, w_front)
+    bb = at(FP, x, vb, w_back)
+    up = at(FP, x, BL["rise_on_back_v_mm"], w_back)
+    gf = G.Point3d(x, bf.Y - BL["front_ahead_mm"], 0)
+    gr = G.Point3d(x, bb.Y + BL["foot_behind_slab_mm"], 0)
+    pts = [gf, gr, up, bb, bf, gf]
+    outline = G.PolylineCurve([G.Point3d(p.X - BL["t_mm"] / 2.0, p.Y, p.Z) for p in pts])
+    srf = G.Surface.CreateExtrusion(outline, G.Vector3d(BL["t_mm"], 0, 0))
+    add(solid(srf.ToBrep().CapPlanarHoles(TOL), "blade"), "VEND::Legs", "blade_{0}".format("R" if s > 0 else "L"))
 
 
 # ---------------------------------------------------------------- context: ground and an abstract figure
@@ -451,16 +434,17 @@ add(G.Sphere(fp(0, 0.935), 0.062 * H).ToBrep(), "CONTEXT::Figure", "figure_head"
 
 # ---------------------------------------------------------------- report
 doc.Views.Redraw()
-bb = G.BoundingBox.Empty
+bb_all = G.BoundingBox.Empty
 for path, _ in LAYERS:
     if path.startswith("VEND"):
         for o in doc.Objects.FindByLayer(doc.Layers[LIDX[path]]) or []:
-            bb.Union(o.Geometry.GetBoundingBox(True))
+            bb_all.Union(o.Geometry.GetBoundingBox(True))
 print("REPORT {0}".format(P["version"]))
-print("cells: drawers={0} edge_panels={1} nfc=1 glyph_breps={2}".format(count["full"], count["edge"], count["etch"]))
+print("pods: drawers={0} edge_panels={1} nfc=1 glow_rings={2} glyph_breps={3}".format(
+    count["full"], count["edge"], count["glow"], count["etch"]))
 for path, _ in LAYERS:
     print("  {0}: {1}".format(path, len(doc.Objects.FindByLayer(doc.Layers[LIDX[path]]) or [])))
 print("VEND bbox min=({0:.0f},{1:.0f},{2:.0f}) max=({3:.0f},{4:.0f},{5:.0f}) height={6:.0f}".format(
-    bb.Min.X, bb.Min.Y, bb.Min.Z, bb.Max.X, bb.Max.Y, bb.Max.Z, bb.Max.Z - bb.Min.Z))
-print("NFC centre z={0:.1f}  corner_forward={1:.0f}  frame_front_w={2:.0f} back_w={3:.0f}".format(
-    dish_point(nfc["u"], nfc["v"]).Z, w_of(W2, H2), w_front, w_back))
+    bb_all.Min.X, bb_all.Min.Y, bb_all.Min.Z, bb_all.Max.X, bb_all.Max.Y, bb_all.Max.Z, bb_all.Max.Z - bb_all.Min.Z))
+print("NFC centre z={0:.1f}  corner_forward={1:.0f}  slab front_w={2:.0f} back_w={3:.0f} depth={4:.0f}".format(
+    dish_point(nfc["u"], nfc["v"]).Z, w_of(W2, H2), w_front, w_back, w_front - w_back))
