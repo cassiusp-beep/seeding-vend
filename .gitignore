@@ -3,3 +3,4 @@
 *.rhl
 __pycache__/
 export/scratch/
+rhino/*.3dm

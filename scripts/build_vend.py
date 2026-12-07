@@ -1,5 +1,5 @@
 # SEEDING Vend: parametric build for Rhino 8.
-# v06: thin lime pod panel held by a lime space frame that grows past its edges, on a space-frame footing; dimpled mirror pods, seam glow, 8 deg lean.
+# v07: thin lime pod panel (40 mm rim band, open back) held by a lime space frame that grows up the left side, on a space-frame footing; dimpled mirror pods, seam glow, 8 deg lean.
 # Reads ../params.json and rebuilds everything on the VEND:: and CONTEXT:: layers.
 # Run in Rhino:  VEND_REPO = r"<repo>"; exec(open(VEND_REPO + "/scripts/build_vend.py").read())
 # Then:          exec(open(VEND_REPO + "/scripts/setup_render.py").read())   (materials, light, views)
@@ -391,11 +391,13 @@ SL = P["slab"]
 rw = SL["rim_w_mm"]
 w_front = w_of(W2, H2) + SL["front_ahead_of_corner_mm"]
 back_front = hz1 - SL["back_gap_mm"]                 # just behind the deepest (centre) housing
-w_back = back_front - SL["back_plate_t_mm"]
-rim = diff(box(FP, -W2 - rw, W2 + rw, -H2 - rw, H2 + rw, back_front - 1.0, w_front, "rim outer"),
-           [box(FP, -W2, W2, -H2, H2, back_front - 5, w_front + 5, "rim inner")], "rim")
+w_back = back_front - SL["back_plate_t_mm"]          # the space frame is placed relative to this
+rim_back = w_front - SL["rim_depth_mm"]
+rim = diff(box(FP, -W2 - rw, W2 + rw, -H2 - rw, H2 + rw, rim_back, w_front, "rim outer"),
+           [box(FP, -W2, W2, -H2, H2, rim_back - 5, w_front + 5, "rim inner")], "rim")
 add(rim, "VEND::Body", "slab_rim")
-add(box(FP, -W2 - rw, W2 + rw, -H2 - rw, H2 + rw, w_back, back_front, "back plate"), "VEND::Body", "slab_back")
+if SL["closed_back"]:
+    add(box(FP, -W2 - rw, W2 + rw, -H2 - rw, H2 + rw, w_back, back_front, "back plate"), "VEND::Body", "slab_back")
 
 
 # ---------------------------------------------------------------- space frame that "grows" past the panel
@@ -413,14 +415,14 @@ n_v = max(1, int(round(2 * PH / SF["grid_mm"])))
 su, sv = 2 * PW / n_u, 2 * PH / n_v
 w_f = w_back - SF["front_layer_gap_mm"]
 
-def taper(l):
-    """1 at the bottom row, falling to 0 at taper_to_v_frac of the panel height."""
-    return max(0.0, 1.0 - (float(l) / n_v) / GW["taper_to_v_frac"])
+def taper(l, frac):
+    """1 at the bottom row, falling to 0 at `frac` of the panel height."""
+    return max(0.0, 1.0 - (float(l) / n_v) / frac)
 
 front = {}
 for l in range(0, n_v + 1):
-    lm = int(round(GW["left_bottom_cells"] * taper(l)))
-    rm_ = int(round(GW["right_bottom_cells"] * taper(l)))
+    lm = int(round(GW["left_bottom_cells"] * taper(l, GW["left_taper_to_v_frac"])))
+    rm_ = int(round(GW["right_bottom_cells"] * taper(l, GW["right_taper_to_v_frac"])))
     for k in range(-lm, n_u + rm_ + 1):
         outside = k < 0 or k > n_u
         if outside and rng.random() < GW["drop_prob"] and abs(k - n_u / 2.0) > n_u / 2.0 + 1:

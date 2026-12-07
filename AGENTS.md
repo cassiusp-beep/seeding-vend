@@ -22,7 +22,7 @@ This is a modeling and presentation project. **Do not engineer the vending inter
 
 ## Ground rules
 1. **`params.json` is the single source of truth.** Scripts read it, and nobody hard-codes a dimension. One value per quantity. Delete keys the code no longer reads.
-2. **Never overwrite a version.** Rhino files are `rhino/seeding_vend_vNN.3dm`, and renders go in `renders/vNN_<view>.png`. Bump the version for any geometry change that is shown to Cassius.
+2. **Never overwrite a version.** Rhino files are `rhino/seeding_vend_vNN.3dm`, **kept local, not in git** (they reach 65 MB+; every version rebuilds exactly from `params.json` + `scripts/` at that commit). Renders go in `renders/vNN_<view>.png`. Bump the version for any geometry change that is shown to Cassius.
 3. **Build in Rhino, render in Rhino** (rhinomcp). No Blender.
 4. **Nothing visual is shown to Cassius before review.** Capture the views, then run design-critic, antislop and good-quality as separate passes (one after another, not in parallel), fix what they find, and only then show it. The builder never reviews its own work.
 5. **Form first, from the reference's silhouette.** Before offering form options, state the lead reference's outline, proportion and count, and make one option match it. The dish reads as one designed object, a segmented mirror like the MAGIC telescope, not a kit of parts. Details (glyphs, numbers, NFC ring) live in the surface.
@@ -36,16 +36,16 @@ This is a modeling and presentation project. **Do not engineer the vending inter
 ## Rhino conventions
 - Units mm, Z up. **The front of the machine faces −Y** (the viewer stands at −Y).
 - Layer tree (the build script owns and rebuilds these; don't hand-edit them):
-  `VEND::Mirror`, `VEND::Etch`, `VEND::NFC`, `VEND::Drawers`, `VEND::Packet`, `VEND::Housings`, `VEND::Frame`, `VEND::Truss`, `VEND::Base`, `CONTEXT::Figure`, `CONTEXT::Ground`.
+  `VEND::Mirror`, `VEND::Etch`, `VEND::NFC`, `VEND::Drawers`, `VEND::Packet`, `VEND::Body`, `VEND::Glow`, `VEND::Glow_Select`, `VEND::Structure`, `CONTEXT::Figure`, `CONTEXT::Ground`.
 - Hand-made work goes on layers outside `VEND::` and `CONTEXT::`, or it will be deleted on rebuild.
-- Run the build in Rhino 8: `exec(open(r"<repo>/scripts/build_vend.py").read())`, or through the rhinomcp python tool.
+- Run the build in Rhino 8 (open a blank mm document first): `VEND_REPO = r"<repo>"; exec(open(VEND_REPO + "/scripts/build_vend.py").read()); exec(open(VEND_REPO + "/scripts/setup_render.py").read())`, or through the rhinomcp python tool.
 
 ## Folder map
 | Path | What |
 |---|---|
 | `params.json` | every dimension, count, material and species |
 | `scripts/` | `build_vend.py` (model), `setup_render.py` (materials, views), later `export_fab.py` |
-| `rhino/` | versioned .3dm files |
+| `rhino/` | versioned .3dm files (local only, gitignored; rebuild from the scripts) |
 | `renders/` | review and presentation images |
 | `export/` | fabrication files (DXF, STL, 3MF) |
 | `docs/` | decisions, mistakes, log, sources |

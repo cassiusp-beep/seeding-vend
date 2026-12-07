@@ -35,3 +35,4 @@ Newest at the bottom. Superseded entries stay, marked SUPERSEDED.
   - a **thin lime pod panel** held inside it;
   - the **structure is lime**, the same as the body;
   - it rises from a **low space-frame footing**, which replaces the blades.
+- 2026-12-07 (Cassius): **Thinner panel: yes.** Growth amount: **Claude's recommendation** (it climbs the left side to about 60% of the height, 2 cells wide at the base; the right side only roots, 1 cell low). **Rhino .3dm files stay local** (gitignored); versions rebuild from the scripts.

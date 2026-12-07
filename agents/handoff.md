@@ -5,7 +5,7 @@ description: Use at the end of a work session, before switching to another model
 
 # Handoff
 
-1. **State check.** Run `git status`. If a Rhino doc is open for this project, save it as the current version (`rhino/<name>_vNN.3dm`) without overwriting an existing file. If vNN exists and the geometry changed, bump NN.
+1. **State check.** Run `git status`. If a Rhino doc is open for this project, save it as the current version (`rhino/<name>_vNN.3dm`) without overwriting an existing file. If vNN exists and the geometry changed, bump NN. Check the project's AGENTS.md on whether .3dm files are committed or kept local.
 2. **HANDOFF.md** (rewrite, keep it short):
    - Baton: who has it next (ask if not obvious; default is the other model).
    - Updated (today's date), current version, Rhino file, phase.

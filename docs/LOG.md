@@ -45,3 +45,10 @@ Newest at the bottom. One entry per step: date, agent, what changed, files, next
 - Rim reduced to 10 mm. NFC: the off-centre weight is now a parameter (0.5), which moved it from z 1245 (above reach) to 1128.
 - Measured: 1870 mm tall, 48 front + 33 rear + 59 footing nodes, 474 members.
 - Files: rhino/seeding_vend_v06.3dm, renders/v06_wip_hero3q_rendered.jpg, renders/v06a_wip_rear3q_rendered.jpg (before the perimeter came forward).
+
+## 2026-12-07 · Claude · v07 thin panel, left-climbing growth
+- Panel: housings 30 mm deep (was 60), drawers 22 mm, travel 45 mm, rim reduced to a 40 mm front band, back open (`slab.closed_back: false`). Panel depth 135 mm (was 169).
+- Growth: separate left/right tapers (left 2 cells to 85% → rows 0–4; right 1 cell to 40% → rows 0–1).
+- .3dm files removed from git tracking and gitignored (v06 was 65 MB). They remain in local `rhino/`. Note: earlier commits still contain v01–v06 .3dm files in history.
+- Measured: 1870 mm tall, NFC at z 1128, 474 members.
+- Files: renders/v07_wip_*.
