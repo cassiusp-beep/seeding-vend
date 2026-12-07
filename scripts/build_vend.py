@@ -1,4 +1,4 @@
-# SEEDING Vend: parametric build for Rhino 8 (v02: rectangular frame, clipped hex field).
+# SEEDING Vend: parametric build for Rhino 8 (v03: standing-mirror proportion, rectangular frame, clipped hex field).
 # Reads ../params.json and rebuilds everything on the VEND:: and CONTEXT:: layers.
 # Run in Rhino:  VEND_REPO = r"<repo>"; exec(open(VEND_REPO + "/scripts/build_vend.py").read())
 # Units mm, Z up, the front of the machine faces -Y. IronPython 2 and CPython 3 safe (no f-strings).
@@ -163,17 +163,18 @@ A = G.Vector3d(0, -math.cos(t), math.sin(t))   # dish axis, toward the viewer an
 X = G.Vector3d(1, 0, 0)                          # viewer's right
 U = G.Vector3d.CrossProduct(A, X)                # dish "up", tipped back
 C = G.Point3d(0, 0, D["center_z_mm"])
-F = float(D["focal_length_mm"])
+FU = float(D["focal_length_u_mm"])   # curvature across the width
+FV = float(D["focal_length_v_mm"])   # gentler curvature along the height (keeps the frame slim)
 FP = G.Plane(C, X, U)                            # frame plane; its normal is A
 
 def w_of(u, v):
-    return (u * u + v * v) / (4.0 * F)
+    return u * u / (4.0 * FU) + v * v / (4.0 * FV)
 
 def dish_point(u, v):
     return C + X * u + U * v + A * w_of(u, v)
 
 def dish_normal(u, v):
-    n = X * (-u / (2 * F)) + U * (-v / (2 * F)) + A
+    n = X * (-u / (2 * FU)) + U * (-v / (2 * FV)) + A
     n.Unitize()
     return n
 
@@ -208,7 +209,8 @@ for r in range(-rmax, rmax + 1):
             continue
         cells.append({"u": u, "v": v, "full": frac > 0.999, "frac": frac})
 
-nfc = min(cells, key=lambda c: c["u"] ** 2 + c["v"] ** 2)
+nfc = min([c for c in cells if c["full"]],
+          key=lambda c: abs(dish_point(c["u"], c["v"]).Z - D["nfc_target_z_mm"]) + 2.0 * abs(c["u"]))
 fulls = sorted([c for c in cells if c["full"] and c is not nfc], key=lambda c: (-round(c["v"], 1), c["u"]))
 for i, c in enumerate(fulls):
     c["num"] = i + 1
@@ -415,12 +417,12 @@ top_z = BA["foot_pad_t_mm"]
 feet = []
 for s in (-1, 1):
     corner = at(FP, s * (W2 + mid), -(H2 + mid), w_back)
-    foot = G.Point3d(s * TR["front_leg_foot_x_mm"], TR["front_leg_foot_y_mm"], top_z)
+    foot = G.Point3d(s * TR["front_leg_foot_x_mm"], TR["front_leg_foot_y_mm"], top_z + TR["leg_d_mm"] / 2.0)
     add(pipe(corner, foot, TR["leg_d_mm"], "front leg"), "VEND::Truss", "leg_front_{0}".format("R" if s > 0 else "L"))
     feet.append(foot)
     jm = (len(rows) - 1) // 2
     attach = RN[(0 if s < 0 else len(cols) - 2, jm)]
-    rfoot = G.Point3d(s * TR["rear_leg_foot_x_mm"], TR["rear_leg_foot_y_mm"], top_z)
+    rfoot = G.Point3d(s * TR["rear_leg_foot_x_mm"], TR["rear_leg_foot_y_mm"], top_z + TR["leg_d_mm"] / 2.0)
     add(pipe(attach, rfoot, TR["leg_d_mm"], "rear leg"), "VEND::Truss", "leg_rear_{0}".format("R" if s > 0 else "L"))
     feet.append(rfoot)
 for k, f in enumerate(feet):

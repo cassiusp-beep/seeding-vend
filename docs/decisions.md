@@ -17,3 +17,8 @@ Newest at the bottom. Superseded entries stay, marked SUPERSEDED.
   - **Edges:** hexes clipped flush to the frame; edge partials are fixed mirror panels, not drawers.
   - **Cells:** about 180 mm across flats (v02 built: 38 drawer cells + 40 edge panels + the NFC hex).
   - **Frame:** portrait, about 1.3 × 1.5 m opening, bottom about 0.4 m off the ground, top about 1.9 m, on the exposed truss with legs. NFC stays at 1150 mm.
+- 2026-12-06 ~00:20 (Cassius, on v02): **"Make it slimmer and make the cells smaller, like a standing mirror but 1.5× bigger."** v03 reads this as:
+  - opening 0.9 × 2.4 m (a 0.6 × 1.6 m full-length mirror × 1.5), 0.1 m off the ground, leaning back 8°;
+  - 120 mm cells (v03 built: 136 drawers + 36 edge panels + NFC);
+  - a slim profile: the curve is stronger across the width (focal 1300) than along the height (focal 6000), so the corners come 99 mm forward and the frame is 120 mm deep;
+  - NFC in the centre-line cell nearest 1150 mm (built at 1091 mm).

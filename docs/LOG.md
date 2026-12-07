@@ -15,3 +15,10 @@ Newest at the bottom. One entry per step: date, agent, what changed, files, next
 - Known: leg end caps dip 3 mm below ground (bbox min z −3). Figure is still an abstract capsule.
 - Files: scripts/build_vend.py (v02), scripts/build_vend_v01.py, rhino/seeding_vend_v01.3dm, rhino/seeding_vend_v02.3dm, renders/v02_wip_*.
 - Next: look review of v02, then Phase 2 materials + render.
+
+## 2026-12-06 · Claude · v03 standing mirror
+- Cassius asked for a slimmer, standing-mirror proportion at 1.5× with smaller cells.
+- Script: separate focal lengths across width/height (`dish.focal_length_u_mm`, `dish.focal_length_v_mm`); NFC picked by `dish.nfc_target_z_mm`; leg ends lifted so nothing dips below ground.
+- Measured: 2548 mm tall, 1080 mm wide over the frame, 136 drawers + 36 edge panels + NFC, NFC at z 1091, corners 99 mm forward, min z 0.
+- Files: rhino/seeding_vend_v03.3dm, renders/v03_wip_*.
+- Next: Cassius confirms the proportion, then the look review and the material/render round.
