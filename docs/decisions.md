@@ -22,3 +22,4 @@ Newest at the bottom. Superseded entries stay, marked SUPERSEDED.
   - 120 mm cells (v03 built: 136 drawers + 36 edge panels + NFC);
   - a slim profile: the curve is stronger across the width (focal 1300) than along the height (focal 6000), so the corners come 99 mm forward and the frame is 120 mm deep;
   - NFC in the centre-line cell nearest 1150 mm (built at 1091 mm).
+- 2026-12-07 (Cassius, on v03): **"Good, now make it human height, vending machine height."** v04: 1818 mm tall (a standard vending machine is about 72 in / 1830 mm), frame opening 959 × 1661 mm, 129 mm cells sized so the frame cuts through hex centres (clean half-hexes, no slivers). 84 drawers + 28 edge half-cells + NFC (at 1185 mm, inside the 1220 mm forward-reach limit). Standing-mirror lean, slim frame and curvature carried over from v03.

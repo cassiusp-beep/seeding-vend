@@ -5,20 +5,21 @@ Update this at the end of every session (Claude: `/handoff`; Gemini: `agents/han
 | | |
 |---|---|
 | **Baton** | Claude |
-| **Updated** | 2026-12-06 |
-| **Current version** | v01 (in progress) |
-| **Rhino file** | `rhino/seeding_vend_v01.3dm` (not saved yet) |
-| **Phase** | 1: parametric model |
+| **Updated** | 2026-12-07 |
+| **Current version** | v04 |
+| **Rhino file** | `rhino/seeding_vend_v04.3dm` |
+| **Phase** | 1 done (form approved through v04); 2 next: materials + render |
 
 ## Last thing done
-- Phase 0: repo, AGENTS.md, params.json, decisions, global rules and agents set up.
+- v04 built at vending-machine height (1818 mm): standing-mirror proportion, rectangular slim frame, concave field of 129 mm hexes, 84 drawers + NFC. See docs/LOG.md.
 
 ## Next step
-- Run `scripts/build_vend.py` in Rhino, verify counts and heights, capture views, run the look reviewers.
+- Phase 2: write scripts/setup_render.py (PBR materials per layer, sun at Berkeley, named views) following agents/render-director.md, render, then run the three look reviewers before showing.
 
 ## Open questions for Cassius
-- Species list: the 6 default species in `params.json` are an assumption (common Berkeley-area natives). Replace them with the project's list if the systems map names different ones.
-- Physical model scale (Phase 3): 1:8 is assumed.
+- Frame: keep the slim box frame, or a thin edge band so the mirror edge is the silhouette (critic suggestion)?
+- Lime: on every glyph (current decision), or frosted-white glyphs with lime only on the NFC ring and packets?
+- Species list (6 defaults are assumed) and the physical model scale (1:5 suggested so etching survives).
 
 ## Do not touch
 - Layers under `VEND::` and `CONTEXT::` are rebuilt by the script.

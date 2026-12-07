@@ -22,3 +22,10 @@ Newest at the bottom. One entry per step: date, agent, what changed, files, next
 - Measured: 2548 mm tall, 1080 mm wide over the frame, 136 drawers + 36 edge panels + NFC, NFC at z 1091, corners 99 mm forward, min z 0.
 - Files: rhino/seeding_vend_v03.3dm, renders/v03_wip_*.
 - Next: Cassius confirms the proportion, then the look review and the material/render round.
+
+## 2026-12-07 · Claude · v04 vending-machine height
+- Measured: 1818 mm tall, 1140 mm wide over the frame, 84 drawers + 28 edge half-cells + NFC at z 1185, corners 73 mm forward, min z 0.
+- Applied from the v02 critique: clean edge cells (no slivers, min_partial_area_frac 0.15), truss nodes moved out toward the frame edges, leg ends above ground.
+- Open from the v02 critique (for Cassius): thin edge band instead of a box frame; lime on all glyphs vs frosted-white glyphs; a focal-point cue toward the visitor.
+- Files: rhino/seeding_vend_v04.3dm, renders/v04_wip_*.
+- Next: Phase 2 materials + Rhino render, then design-critic, antislop and good-quality before showing renders.
