@@ -1,8 +1,7 @@
-# SEEDING Vend: parametric build for Rhino 8.
+# SEEDING Vend: parametric build for Rhino 8 (v02: rectangular frame, clipped hex field).
 # Reads ../params.json and rebuilds everything on the VEND:: and CONTEXT:: layers.
-# Run in Rhino:  exec(open(r"<repo>/scripts/build_vend.py").read())
-# Units mm, Z up, the front of the machine faces -Y.
-# Works in both IronPython 2 and CPython 3 (no f-strings).
+# Run in Rhino:  VEND_REPO = r"<repo>"; exec(open(VEND_REPO + "/scripts/build_vend.py").read())
+# Units mm, Z up, the front of the machine faces -Y. IronPython 2 and CPython 3 safe (no f-strings).
 
 import json, math, os
 import Rhino
@@ -21,7 +20,7 @@ if doc is None:
     raise RuntimeError("No active Rhino document. Open a new millimetre document first.")
 if doc.ModelUnitSystem != Rhino.UnitSystem.Millimeters:
     raise RuntimeError("Document units must be millimetres, found {0}".format(doc.ModelUnitSystem))
-TOL = doc.ModelAbsoluteTolerance
+TOL = max(doc.ModelAbsoluteTolerance, 0.01)
 ATOL = doc.ModelAngleToleranceRadians
 SQ3 = math.sqrt(3.0)
 
@@ -34,8 +33,9 @@ def hexcolor(h):
 M = P["materials"]
 LAYERS = [
     ("VEND::Mirror", M["mirror"]), ("VEND::Etch", M["lime"]), ("VEND::NFC", M["graphite"]),
-    ("VEND::Drawers", "#8A8D91"), ("VEND::Housings", M["graphite"]), ("VEND::Truss", M["graphite"]),
-    ("VEND::Base", M["graphite"]), ("CONTEXT::Figure", M["figure"]), ("CONTEXT::Ground", M["ground"]),
+    ("VEND::Drawers", "#8A8D91"), ("VEND::Packet", M["packet"]), ("VEND::Housings", M["graphite"]),
+    ("VEND::Frame", M["graphite"]), ("VEND::Truss", M["graphite"]), ("VEND::Base", M["graphite"]),
+    ("CONTEXT::Figure", M["figure"]), ("CONTEXT::Ground", M["ground"]),
 ]
 
 def ensure_layer(path, color):
@@ -67,16 +67,13 @@ def add(geo, layer, name, user=None):
     if user:
         for k in user:
             a.SetUserString(k, str(user[k]))
-    if isinstance(geo, G.Brep):
-        gid = doc.Objects.AddBrep(geo, a)
-    else:
-        gid = doc.Objects.Add(geo, a)
+    gid = doc.Objects.AddBrep(geo, a) if isinstance(geo, G.Brep) else doc.Objects.Add(geo, a)
     if gid == System.Guid.Empty:
         raise RuntimeError("Failed to add " + name)
     return gid
 
 
-# ---------------------------------------------------------------- helpers
+# ---------------------------------------------------------------- geometry helpers
 def need(result, what):
     if result is None or len(result) == 0:
         raise RuntimeError("Geometry failed: " + what)
@@ -89,45 +86,74 @@ def solid(b, what):
         b.Flip()
     return b
 
-def diff(a, cutters, what):
-    r = need(G.Brep.CreateBooleanDifference([a], cutters, TOL), what)
-    if len(r) != 1:
-        r = sorted(r, key=lambda b: -b.GetVolume())
-    return r[0]
+def biggest(r):
+    return sorted(r, key=lambda b: -abs(b.GetVolume()))[0]
 
-def union(breps, what):
-    r = need(G.Brep.CreateBooleanUnion(breps, TOL), what)
-    return r[0] if len(r) == 1 else r
+def diff(a, cutters, what):
+    return biggest(need(G.Brep.CreateBooleanDifference([a], cutters, TOL), what))
+
+def inter(a, b, what):
+    return biggest(need(G.Brep.CreateBooleanIntersection(a, b, TOL), what))
 
 def at(plane, u, v, w=0.0):
     return plane.Origin + plane.XAxis * u + plane.YAxis * v + plane.ZAxis * w
 
-def hex_curve(plane, flat, w=0.0):
+def sub_plane(plane, u, v, w):
+    return G.Plane(at(plane, u, v, w), plane.XAxis, plane.YAxis)
+
+def hex_pts2d(flat):
     rc = flat / SQ3
-    pts = [at(plane, rc * math.cos(math.radians(90 + 60 * k)), rc * math.sin(math.radians(90 + 60 * k)), w)
-           for k in range(7)]
-    return G.PolylineCurve(pts)
+    return [(rc * math.cos(math.radians(90 + 60 * k)), rc * math.sin(math.radians(90 + 60 * k))) for k in range(6)]
+
+def hex_curve(plane, flat, w=0.0):
+    pts = [at(plane, a, b, w) for (a, b) in hex_pts2d(flat)]
+    return G.PolylineCurve(pts + [pts[0]])
 
 def prism(plane, flat, w0, w1, what):
-    crv = hex_curve(plane, flat, w0)
-    srf = G.Surface.CreateExtrusion(crv, plane.ZAxis * (w1 - w0))
-    b = srf.ToBrep().CapPlanarHoles(TOL)
-    return solid(b, what)
+    srf = G.Surface.CreateExtrusion(hex_curve(plane, flat, w0), plane.ZAxis * (w1 - w0))
+    return solid(srf.ToBrep().CapPlanarHoles(TOL), what)
 
 def box(plane, u0, u1, v0, v1, w0, w1, what):
-    pl = G.Plane(plane)
-    bx = G.Box(pl, G.Interval(u0, u1), G.Interval(v0, v1), G.Interval(w0, w1))
+    bx = G.Box(G.Plane(plane), G.Interval(u0, u1), G.Interval(v0, v1), G.Interval(w0, w1))
     return solid(bx.ToBrep(), what)
 
 def planar(curves, what):
     return list(need(G.Brep.CreatePlanarBreps(curves, TOL), what))
 
 def pipe(a, b, d, what):
-    r = need(G.Brep.CreatePipe(G.LineCurve(a, b), d / 2.0, False, G.PipeCapMode.Round, True, TOL, ATOL), what)
-    return r[0]
+    return need(G.Brep.CreatePipe(G.LineCurve(a, b), d / 2.0, False, G.PipeCapMode.Round, True, TOL, ATOL), what)[0]
 
-def sub_plane(plane, u, v, w):
-    return G.Plane(at(plane, u, v, w), plane.XAxis, plane.YAxis)
+def poly_area(pts):
+    s = 0.0
+    for i in range(len(pts)):
+        x1, y1 = pts[i]
+        x2, y2 = pts[(i + 1) % len(pts)]
+        s += x1 * y2 - x2 * y1
+    return abs(s) / 2.0
+
+def clip_rect(pts, x0, x1, y0, y1):
+    """Sutherland-Hodgman clip of a convex polygon to an axis-aligned rectangle."""
+    def clip(poly, inside, cut):
+        out = []
+        for i in range(len(poly)):
+            cur, prev = poly[i], poly[i - 1]
+            if inside(cur):
+                if not inside(prev):
+                    out.append(cut(prev, cur))
+                out.append(cur)
+            elif inside(prev):
+                out.append(cut(prev, cur))
+        return out
+    def cx(x):
+        return lambda p, q: (x, p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]))
+    def cy(y):
+        return lambda p, q: (p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]), y)
+    for inside, cut in ((lambda p: p[0] >= x0, cx(x0)), (lambda p: p[0] <= x1, cx(x1)),
+                        (lambda p: p[1] >= y0, cy(y0)), (lambda p: p[1] <= y1, cy(y1))):
+        pts = clip(pts, inside, cut)
+        if not pts:
+            return []
+    return pts
 
 
 # ---------------------------------------------------------------- dish frame
@@ -138,40 +164,64 @@ X = G.Vector3d(1, 0, 0)                          # viewer's right
 U = G.Vector3d.CrossProduct(A, X)                # dish "up", tipped back
 C = G.Point3d(0, 0, D["center_z_mm"])
 F = float(D["focal_length_mm"])
+FP = G.Plane(C, X, U)                            # frame plane; its normal is A
 
-GR = P["grid"]
-pitch = GR["cell_flat_mm"] + GR["gap_mm"]
-DIRS = [(pitch * math.cos(math.radians(60 * i)), pitch * math.sin(math.radians(60 * i))) for i in range(6)]
+def w_of(u, v):
+    return (u * u + v * v) / (4.0 * F)
 
-def ring_cells(k):
-    if k == 0:
-        return [(0.0, 0.0)]
-    out = []
-    for i in range(6):
-        cu, cv = k * DIRS[i][0], k * DIRS[i][1]
-        su, sv = DIRS[(i + 1) % 6][0] - DIRS[i][0], DIRS[(i + 1) % 6][1] - DIRS[i][1]
-        for j in range(k):
-            out.append((cu + j * su, cv + j * sv))
-    # clockwise from the top, as seen from the front
-    out.sort(key=lambda p: (math.atan2(p[0], p[1]) + 2 * math.pi) % (2 * math.pi))
-    return out
+def dish_point(u, v):
+    return C + X * u + U * v + A * w_of(u, v)
 
-CELLS = []  # dicts: idx (0 = NFC), ring, u, v, plane
-n_id = 0
-for k in range(GR["rings"] + 1):
-    for (pu, pv) in ring_cells(k):
-        w = (pu * pu + pv * pv) / (4.0 * F)
-        P0 = C + X * pu + U * pv + A * w
-        nrm = X * (-pu / (2 * F)) + U * (-pv / (2 * F)) + A
-        nrm.Unitize()
-        xa = X - nrm * (X * nrm)
-        xa.Unitize()
-        ya = G.Vector3d.CrossProduct(nrm, xa)
-        CELLS.append({"idx": n_id, "ring": k, "u": pu, "v": pv, "plane": G.Plane(P0, xa, ya)})
-        n_id += 1
+def dish_normal(u, v):
+    n = X * (-u / (2 * F)) + U * (-v / (2 * F)) + A
+    n.Unitize()
+    return n
+
+def tile_plane(u, v, push=0.0):
+    n = dish_normal(u, v)
+    xa = X - n * (X * n)
+    xa.Unitize()
+    pl = G.Plane(dish_point(u, v) + n * push, xa, G.Vector3d.CrossProduct(n, xa))
+    return pl
 
 
-# ---------------------------------------------------------------- etch glyphs (2D, in tile plane)
+# ---------------------------------------------------------------- hex field, clipped to the rectangle
+FD = P["field"]
+W2, H2 = FD["width_mm"] / 2.0, FD["height_mm"] / 2.0
+flat = FD["cell_flat_mm"]
+pitch = flat + FD["gap_mm"]
+rowsp = pitch * SQ3 / 2.0
+g2 = FD["gap_mm"] / 2.0
+full_area = poly_area(hex_pts2d(flat))
+
+cells = []
+rmax = int(math.ceil((H2 + flat) / rowsp))
+cmax = int(math.ceil((W2 + flat) / pitch))
+for r in range(-rmax, rmax + 1):
+    for c in range(-cmax, cmax + 1):
+        u = (c + (0.5 if r % 2 else 0.0)) * pitch
+        v = r * rowsp
+        poly = [(u + a, v + b) for (a, b) in hex_pts2d(flat)]
+        clipped = clip_rect(poly, -W2 + g2, W2 - g2, -H2 + g2, H2 - g2)
+        frac = poly_area(clipped) / full_area if clipped else 0.0
+        if frac < FD["min_partial_area_frac"]:
+            continue
+        cells.append({"u": u, "v": v, "full": frac > 0.999, "frac": frac})
+
+nfc = min(cells, key=lambda c: c["u"] ** 2 + c["v"] ** 2)
+fulls = sorted([c for c in cells if c["full"] and c is not nfc], key=lambda c: (-round(c["v"], 1), c["u"]))
+for i, c in enumerate(fulls):
+    c["num"] = i + 1
+CE = P["cell"]
+open_cells = set()
+for (ou, ov) in CE["open_demo_uv_mm"]:
+    open_cells.add(id(min(fulls, key=lambda c: (c["u"] - ou) ** 2 + (c["v"] - ov) ** 2)))
+
+# clip volume: the frame opening, extruded along the dish axis
+CLIP = box(FP, -W2 + g2, W2 - g2, -H2 + g2, H2 - g2, -3000, 3000, "clip box")
+
+
+# ---------------------------------------------------------------- etch glyphs
 def circ(pl, u, v, r):
     return G.Circle(sub_plane(pl, u, v, 0), r).ToNurbsCurve()
 
@@ -209,10 +259,11 @@ def glyph(kind, pl, s):
         return [G.PolylineCurve(pts)]
     raise RuntimeError("Unknown glyph " + kind)
 
+ET = P["etch"]
 DS = doc.DimStyles.Current.Duplicate()
-DS.TextHeight = P["etch"]["number_height_mm"]
+DS.TextHeight = ET["number_height_mm"]
 try:
-    DS.Font = Rhino.DocObjects.Font(P["etch"]["font"])
+    DS.Font = Rhino.DocObjects.Font(ET["font"])
 except Exception as e:
     print("font fallback (default font used): {0}".format(e))   # cosmetic only
 
@@ -227,50 +278,45 @@ def number_breps(text, pl):
 
 
 # ---------------------------------------------------------------- cells
-CE = P["cell"]
-ET = P["etch"]
-rc_plate = GR["cell_flat_mm"] / SQ3
+thk = CE["mirror_thk_mm"]
 sag = D["cell_sag_mm"]
-r_edge = rc_plate + 4.0
-R_dish = (r_edge ** 2 + sag ** 2) / (2.0 * sag)
+R_cell = ((flat / SQ3 + 4.0) ** 2 + sag ** 2) / (2.0 * sag)
 
 def dish_depth(r):
-    """Height of the dished face at radius r from the tile centre (0 at the rim, -sag at the centre)."""
-    return (R_dish - sag) - math.sqrt(R_dish ** 2 - r ** 2)
+    return (R_cell - sag) - math.sqrt(R_cell ** 2 - r ** 2)
 
 h_out = CE["housing_flat_outer_mm"]
 h_in = h_out - 2 * CE["housing_wall_mm"]
 hz0 = -CE["housing_front_setback_mm"]
 hz1 = hz0 - CE["housing_depth_mm"]
-thk = CE["mirror_thk_mm"]
 species = P["species"]
-open_ids = set(CE["open_demo_cells"])
-built = {"mirror": [], "drawer": [], "etch": 0, "housing": 0}
+count = {"full": 0, "edge": 0, "etch": 0}
 
-for c in CELLS:
-    pl = c["plane"]
-    i = c["idx"]
-    tag = "cell{0:02d}".format(i)
+for c in cells:
+    pl = tile_plane(c["u"], c["v"])
+    is_nfc = c is nfc
+    tag = "nfc" if is_nfc else ("cell{0:02d}".format(c["num"]) if c["full"] else
+                                "edge_u{0:.0f}_v{1:.0f}".format(c["u"], c["v"]))
 
-    # housing: fixed sleeve with a back cap
     hs = diff(prism(pl, h_out, hz1, hz0, "housing outer"),
               [prism(pl, h_in, hz1 + CE["housing_wall_mm"], hz0 + 1.0, "housing inner")], "housing " + tag)
+    if not c["full"]:
+        hs = inter(hs, CLIP, "clip housing " + tag)
     add(hs, "VEND::Housings", tag + "_housing")
-    built["housing"] += 1
 
-    if i == 0:
-        # NFC hex: flat matte graphite plate with a lime ring and NFC arcs
+    if is_nfc:
         NF = P["nfc"]
-        add(prism(pl, GR["cell_flat_mm"], -thk, 0, "nfc plate"), "VEND::NFC", "nfc_plate")
+        add(prism(pl, flat, -thk, 0, "nfc plate"), "VEND::NFC", "nfc_plate")
         rz = NF["raise_mm"]
-        ring = planar([G.Circle(sub_plane(pl, 0, 0, rz), NF["ring_r_outer_mm"]).ToNurbsCurve(),
-                       G.Circle(sub_plane(pl, 0, 0, rz), NF["ring_r_inner_mm"]).ToNurbsCurve()], "nfc ring")
-        for b in ring:
+        for b in planar([G.Circle(sub_plane(pl, 0, 0, rz), NF["ring_r_outer_mm"]).ToNurbsCurve(),
+                         G.Circle(sub_plane(pl, 0, 0, rz), NF["ring_r_inner_mm"]).ToNurbsCurve()], "nfc ring"):
             add(b, "VEND::Etch", "nfc_ring")
-        for j, r in enumerate([16, 28, 40]):
-            arc_pl = sub_plane(pl, -14, 0, rz)
-            a_out = G.Arc(G.Circle(arc_pl, r + 2.5), G.Interval(-math.radians(45), math.radians(45))).ToNurbsCurve()
-            a_in = G.Arc(G.Circle(arc_pl, r - 2.5), G.Interval(-math.radians(45), math.radians(45))).ToNurbsCurve()
+        for j, r in enumerate(NF["arc_radii_mm"]):
+            apl = sub_plane(pl, -NF["arc_radii_mm"][0] * 0.9, 0, rz)
+            hb = NF["arc_band_mm"] / 2.0
+            dom = G.Interval(-math.radians(45), math.radians(45))
+            a_out = G.Arc(G.Circle(apl, r + hb), dom).ToNurbsCurve()
+            a_in = G.Arc(G.Circle(apl, r - hb), dom).ToNurbsCurve()
             a_in.Reverse()
             band = G.Curve.JoinCurves([a_out, G.LineCurve(a_out.PointAtEnd, a_in.PointAtStart),
                                        a_in, G.LineCurve(a_in.PointAtEnd, a_out.PointAtStart)], TOL)
@@ -278,101 +324,108 @@ for c in CELLS:
                 add(b, "VEND::Etch", "nfc_arc{0}".format(j))
         continue
 
-    sp = species[(i - 1) % len(species)]
-    off = CE["drawer_travel_mm"] if i in open_ids else 0.0
-    mp = G.Plane(pl)
-    mp.Origin = pl.Origin + pl.ZAxis * off   # the moving frame of this drawer
+    if not c["full"]:
+        # edge panel: fixed mirror, clipped flush to the frame
+        plate = prism(pl, flat, -thk, 0, "edge plate")
+        sph = G.Sphere(at(pl, 0, 0, R_cell - sag), R_cell).ToBrep()
+        plate = inter(diff(plate, [sph], "edge dish"), CLIP, "clip " + tag)
+        add(plate, "VEND::Mirror", tag + "_mirror", {"role": "edge panel", "area_frac": round(c["frac"], 2)})
+        count["edge"] += 1
+        continue
 
-    # mirror plate with a shallow dished face
-    plate = prism(mp, GR["cell_flat_mm"], -thk, 0, "plate " + tag)
-    sphere = G.Sphere(at(mp, 0, 0, R_dish - sag), R_dish).ToBrep()
-    plate = diff(plate, [sphere], "dish " + tag)
-    user = {"cell": i, "species": sp["name"], "latin": sp["latin"], "code": sp["code"]}
-    built["mirror"].append(add(plate, "VEND::Mirror", tag + "_mirror", user))
+    sp = species[(c["num"] - 1) % len(species)]
+    user = {"cell": c["num"], "species": sp["name"], "latin": sp["latin"], "code": sp["code"]}
+    mp = tile_plane(c["u"], c["v"], CE["drawer_travel_mm"] if id(c) in open_cells else 0.0)
 
-    # drawer body with a tray pocket open to the top, plus a seed packet
+    plate = prism(mp, flat, -thk, 0, "plate " + tag)
+    plate = diff(plate, [G.Sphere(at(mp, 0, 0, R_cell - sag), R_cell).ToBrep()], "dish " + tag)
+    add(plate, "VEND::Mirror", tag + "_mirror", user)
+
     body = prism(mp, CE["drawer_flat_mm"], -thk - CE["drawer_depth_mm"], -thk + 1.0, "drawer " + tag)
     tr = CE["tray"]
     body = diff(body, [box(mp, -tr["half_width_mm"], tr["half_width_mm"], tr["y_from_mm"], 400,
                            tr["z_back_mm"], tr["z_front_mm"], "tray")], "tray " + tag)
-    built["drawer"].append(add(body, "VEND::Drawers", tag + "_drawer", user))
+    add(body, "VEND::Drawers", tag + "_drawer", user)
     pk = CE["packet"]
     add(box(mp, -pk["w_mm"] / 2.0, pk["w_mm"] / 2.0, pk["y_from_mm"], pk["y_from_mm"] + pk["h_mm"],
-            pk["z_mm"] - pk["t_mm"], pk["z_mm"], "packet"), "VEND::Drawers", tag + "_packet", user)
+            pk["z_mm"] - pk["t_mm"], pk["z_mm"], "packet"), "VEND::Packet", tag + "_packet", user)
 
-    # etched species glyph + number, sitting on the dished face
     gv, nv = ET["glyph_center_v_mm"], ET["number_center_v_mm"]
-    gpl = sub_plane(mp, 0, gv, dish_depth(abs(gv)) + ET["raise_mm"])
-    for b in planar(glyph(sp["glyph"], gpl, ET["glyph_size_mm"]), "glyph " + tag):
+    for b in planar(glyph(sp["glyph"], sub_plane(mp, 0, gv, dish_depth(abs(gv)) + ET["raise_mm"]),
+                          ET["glyph_size_mm"]), "glyph " + tag):
         add(b, "VEND::Etch", tag + "_glyph", user)
-        built["etch"] += 1
-    npl = sub_plane(mp, 0, nv, dish_depth(abs(nv)) + ET["raise_mm"])
-    for b in number_breps("{0:02d}".format(i), npl):
+        count["etch"] += 1
+    for b in number_breps("{0:02d}".format(c["num"]), sub_plane(mp, 0, nv, dish_depth(abs(nv)) + ET["raise_mm"])):
         add(b, "VEND::Etch", tag + "_number", user)
+    count["full"] += 1
 
 
-# ---------------------------------------------------------------- truss
+# ---------------------------------------------------------------- rectangular frame
+FR = P["frame"]
+mw = FR["member_w_mm"]
+w_front = w_of(W2, H2) + FR["front_ahead_of_corner_mm"]
+w_back = w_front - FR["depth_mm"]
+frame = diff(box(FP, -W2 - mw, W2 + mw, -H2 - mw, H2 + mw, w_back, w_front, "frame outer"),
+             [box(FP, -W2, W2, -H2, H2, w_back - 5, w_front + 5, "frame inner")], "frame")
+add(frame, "VEND::Frame", "frame")
+
+
+# ---------------------------------------------------------------- space frame behind the dish
 TR = P["truss"]
-front = {}
-rear = {}
-for c in CELLS:
-    pl = c["plane"]
-    front[c["idx"]] = pl.Origin - pl.ZAxis * TR["front_node_offset_mm"]
-    if c["ring"] <= TR["rear_rings"]:
-        rear[c["idx"]] = pl.Origin - pl.ZAxis * TR["rear_node_offset_mm"]
+cols, rows = TR["front_cols_u_mm"], TR["front_rows_v_mm"]
+def front_node(u, v):
+    return dish_point(u, v) - dish_normal(u, v) * TR["front_node_behind_surface_mm"]
+def rear_node(u, v):
+    return dish_point(u, v) - dish_normal(u, v) * (TR["front_node_behind_surface_mm"] + TR["rear_layer_offset_mm"])
 
-def neighbours(a, b):
-    return abs(math.hypot(a["u"] - b["u"], a["v"] - b["v"]) - pitch) < 1.0
+FN = {}
+for i, u in enumerate(cols):
+    for j, v in enumerate(rows):
+        FN[(i, j)] = front_node(u, v)
+RN = {}
+for i in range(len(cols) - 1):
+    for j in range(len(rows) - 1):
+        RN[(i, j)] = rear_node((cols[i] + cols[i + 1]) / 2.0, (rows[j] + rows[j + 1]) / 2.0)
 
-edges = []
-for a in CELLS:
-    for b in CELLS:
-        if a["idx"] < b["idx"] and neighbours(a, b):
-            edges.append(("F", a["idx"], "F", b["idx"]))
-            if a["idx"] in rear and b["idx"] in rear:
-                edges.append(("R", a["idx"], "R", b["idx"]))
-            if a["idx"] in rear and b["ring"] > a["ring"]:
-                edges.append(("R", a["idx"], "F", b["idx"]))
-            if b["idx"] in rear and a["ring"] > b["ring"]:
-                edges.append(("R", b["idx"], "F", a["idx"]))
-for i in rear:
-    edges.append(("R", i, "F", i))
+tubes = []
+for (i, j) in FN:
+    if (i + 1, j) in FN: tubes.append((FN[(i, j)], FN[(i + 1, j)]))
+    if (i, j + 1) in FN: tubes.append((FN[(i, j)], FN[(i, j + 1)]))
+for (i, j) in RN:
+    for (a, b) in ((i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1)):
+        tubes.append((RN[(i, j)], FN[(a, b)]))
+    if (i + 1, j) in RN: tubes.append((RN[(i, j)], RN[(i + 1, j)]))
+    if (i, j + 1) in RN: tubes.append((RN[(i, j)], RN[(i, j + 1)]))
+# struts from the perimeter front nodes out to the back of the frame members
+mid = mw / 2.0
+for (i, j), p in FN.items():
+    u, v = cols[i], rows[j]
+    if i in (0, len(cols) - 1):
+        tubes.append((p, at(FP, math.copysign(W2 + mid, u), v, w_back)))
+    if j in (0, len(rows) - 1):
+        tubes.append((p, at(FP, u, math.copysign(H2 + mid, v), w_back)))
+for k, (a, b) in enumerate(tubes):
+    add(pipe(a, b, TR["tube_d_mm"], "tube"), "VEND::Truss", "tube{0:03d}".format(k))
+for key, p in list(FN.items()) + list(RN.items()):
+    add(G.Sphere(p, TR["node_d_mm"] / 2.0).ToBrep(), "VEND::Truss", "node")
 
-def node(kind, i):
-    return front[i] if kind == "F" else rear[i]
-
-tube_n = 0
-for (ka, ia, kb, ib) in edges:
-    add(pipe(node(ka, ia), node(kb, ib), TR["tube_d_mm"], "tube"), "VEND::Truss",
-        "tube_{0}{1:02d}_{2}{3:02d}".format(ka, ia, kb, ib))
-    tube_n += 1
-for d, pts in (("F", front), ("R", rear)):
-    for i in pts:
-        add(G.Sphere(pts[i], TR["node_d_mm"] / 2.0).ToBrep(), "VEND::Truss", "node_{0}{1:02d}".format(d, i))
-
-# legs: two splayed front legs from the lowest outer nodes, one rear leg from the rear centre node
+# legs: front pair from the frame's bottom corners, rear pair (an A-frame) from the middle rear nodes
 BA = P["base"]
-top_z = BA["plate_t_mm"] + BA["foot_pad_t_mm"]
-outer = [c for c in CELLS if c["ring"] == GR["rings"]]
-low = sorted(outer, key=lambda c: front[c["idx"]].Z)[:2]
+top_z = BA["foot_pad_t_mm"]
 feet = []
-for c in low:
-    s = 1 if front[c["idx"]].X > 0 else -1
+for s in (-1, 1):
+    corner = at(FP, s * (W2 + mid), -(H2 + mid), w_back)
     foot = G.Point3d(s * TR["front_leg_foot_x_mm"], TR["front_leg_foot_y_mm"], top_z)
-    add(pipe(front[c["idx"]], foot, TR["leg_d_mm"], "front leg"), "VEND::Truss", "leg_front_{0}".format("R" if s > 0 else "L"))
+    add(pipe(corner, foot, TR["leg_d_mm"], "front leg"), "VEND::Truss", "leg_front_{0}".format("R" if s > 0 else "L"))
     feet.append(foot)
-rfoot = G.Point3d(0, TR["rear_leg_foot_y_mm"], top_z)
-add(pipe(rear[0], rfoot, TR["leg_d_mm"], "rear leg"), "VEND::Truss", "leg_rear")
-feet.append(rfoot)
-
-# base plate and foot pads
-cy = (min(f.Y for f in feet) + max(f.Y for f in feet)) / 2.0
-bpl = G.Plane(G.Point3d(0, cy, 0), G.Vector3d.XAxis, G.Vector3d.YAxis)
-add(box(bpl, -BA["plate_w_mm"] / 2.0, BA["plate_w_mm"] / 2.0, -BA["plate_d_mm"] / 2.0, BA["plate_d_mm"] / 2.0,
-        0, BA["plate_t_mm"], "base"), "VEND::Base", "base_plate")
+    jm = (len(rows) - 1) // 2
+    attach = RN[(0 if s < 0 else len(cols) - 2, jm)]
+    rfoot = G.Point3d(s * TR["rear_leg_foot_x_mm"], TR["rear_leg_foot_y_mm"], top_z)
+    add(pipe(attach, rfoot, TR["leg_d_mm"], "rear leg"), "VEND::Truss", "leg_rear_{0}".format("R" if s > 0 else "L"))
+    feet.append(rfoot)
 for k, f in enumerate(feet):
-    cyl = G.Cylinder(G.Circle(G.Plane(G.Point3d(f.X, f.Y, BA["plate_t_mm"]), G.Vector3d.ZAxis),
-                              BA["foot_pad_d_mm"] / 2.0), BA["foot_pad_t_mm"])
+    cyl = G.Cylinder(G.Circle(G.Plane(G.Point3d(f.X, f.Y, 0), G.Vector3d.ZAxis), BA["foot_pad_d_mm"] / 2.0),
+                     BA["foot_pad_t_mm"])
     add(cyl.ToBrep(True, True), "VEND::Base", "foot_pad{0}".format(k))
 
 
@@ -380,12 +433,11 @@ for k, f in enumerate(feet):
 CX = P["context"]
 gs = CX["ground_size_mm"] / 2.0
 add(G.PlaneSurface(G.Plane.WorldXY, G.Interval(-gs, gs), G.Interval(-gs, gs)).ToBrep(), "CONTEXT::Ground", "ground")
-
 H = float(CX["figure_height_mm"])
 fx, fy = CX["figure_x_mm"], CX["figure_y_mm"]
 def fp(x, z, y=0.0):
     return G.Point3d(fx + x * H, fy + y * H, z * H)
-limbs = [  # (from, to, diameter as a fraction of height), proportions of a 1750 mm adult
+limbs = [
     (fp(-0.055, 0.04, -0.01), fp(-0.06, 0.50), 0.075), (fp(0.055, 0.04, -0.01), fp(0.06, 0.50), 0.075),
     (fp(-0.13, 0.81), fp(-0.155, 0.50), 0.05), (fp(0.13, 0.81), fp(0.155, 0.50), 0.05),
     (fp(0, 0.53), fp(0, 0.79), 0.17), (fp(0, 0.82), fp(0, 0.87), 0.06),
@@ -393,27 +445,20 @@ limbs = [  # (from, to, diameter as a fraction of height), proportions of a 1750
 for k, (a, b, d) in enumerate(limbs):
     add(pipe(a, b, d * H, "figure"), "CONTEXT::Figure", "figure_part{0}".format(k))
 add(G.Sphere(fp(0, 0.935), 0.062 * H).ToBrep(), "CONTEXT::Figure", "figure_head")
-for s in (-1, 1):
-    add(box(G.Plane(fp(s * 0.058, 0.0, -0.03), G.Vector3d.XAxis, G.Vector3d.YAxis),
-            -0.03 * H, 0.03 * H, -0.06 * H, 0.08 * H, 0, 0.04 * H, "foot"), "CONTEXT::Figure", "figure_foot")
 
 
 # ---------------------------------------------------------------- report
 doc.Views.Redraw()
-def layer_count(path):
-    return len(doc.Objects.FindByLayer(doc.Layers[LIDX[path]]) or [])
-
 bb = G.BoundingBox.Empty
-for path in [l[0] for l in LAYERS if l[0].startswith("VEND")]:
-    for o in doc.Objects.FindByLayer(doc.Layers[LIDX[path]]) or []:
-        bb.Union(o.Geometry.GetBoundingBox(True))
-print("REPORT {0}".format(P["version"]))
-print("cells: mirrors={0} drawers={1} housings={2} glyph_breps={3}".format(
-    len(built["mirror"]), len(built["drawer"]), built["housing"], built["etch"]))
 for path, _ in LAYERS:
-    print("  {0}: {1}".format(path, layer_count(path)))
-print("tubes={0} front_nodes={1} rear_nodes={2}".format(tube_n, len(front), len(rear)))
+    if path.startswith("VEND"):
+        for o in doc.Objects.FindByLayer(doc.Layers[LIDX[path]]) or []:
+            bb.Union(o.Geometry.GetBoundingBox(True))
+print("REPORT {0}".format(P["version"]))
+print("cells: drawers={0} edge_panels={1} nfc=1 glyph_breps={2}".format(count["full"], count["edge"], count["etch"]))
+for path, _ in LAYERS:
+    print("  {0}: {1}".format(path, len(doc.Objects.FindByLayer(doc.Layers[LIDX[path]]) or [])))
 print("VEND bbox min=({0:.0f},{1:.0f},{2:.0f}) max=({3:.0f},{4:.0f},{5:.0f}) height={6:.0f}".format(
     bb.Min.X, bb.Min.Y, bb.Min.Z, bb.Max.X, bb.Max.Y, bb.Max.Z, bb.Max.Z - bb.Min.Z))
-print("NFC centre z={0:.1f}".format(CELLS[0]["plane"].Origin.Z))
-print("dish R_cell={0:.0f} focal={1:.0f} edge_forward={2:.1f}".format(R_dish, F, max((c["u"]**2 + c["v"]**2) / (4 * F) for c in CELLS)))
+print("NFC centre z={0:.1f}  corner_forward={1:.0f}  frame_front_w={2:.0f} back_w={3:.0f}".format(
+    dish_point(nfc["u"], nfc["v"]).Z, w_of(W2, H2), w_front, w_back))

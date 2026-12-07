@@ -25,7 +25,7 @@ This is a modeling and presentation project. **Do not engineer the vending inter
 2. **Never overwrite a version.** Rhino files are `rhino/seeding_vend_vNN.3dm`, and renders go in `renders/vNN_<view>.png`. Bump the version for any geometry change that is shown to Cassius.
 3. **Build in Rhino, render in Rhino** (rhinomcp). No Blender.
 4. **Nothing visual is shown to Cassius before review.** Capture the views, then run design-critic, antislop and good-quality as separate passes (one after another, not in parallel), fix what they find, and only then show it. The builder never reviews its own work.
-5. **Form first.** The dish reads as one designed object, a segmented mirror like the MAGIC telescope, not a kit of parts. Details (glyphs, numbers, NFC ring) live in the surface.
+5. **Form first, from the reference's silhouette.** Before offering form options, state the lead reference's outline, proportion and count, and make one option match it. The dish reads as one designed object, a segmented mirror like the MAGIC telescope, not a kit of parts. Details (glyphs, numbers, NFC ring) live in the surface.
 6. **No claim without a check.** Counts, heights and clearances are measured in Rhino (`get_objects`, bounding boxes) and the output is quoted. Label everything `verified`, `assumed` or `unknown`.
 7. **Own mistakes at once.** Name the mistake in the first line of the next message, fix it, log it in `docs/MISTAKES.md` with a rule that prevents a repeat.
 8. **Log your work.** Append to `docs/LOG.md` (date, agent, what changed, files, next). At the end of a session, update `HANDOFF.md` (the `/handoff` skill in Claude; Gemini follows `agents/handoff.md`).
@@ -36,7 +36,7 @@ This is a modeling and presentation project. **Do not engineer the vending inter
 ## Rhino conventions
 - Units mm, Z up. **The front of the machine faces −Y** (the viewer stands at −Y).
 - Layer tree (the build script owns and rebuilds these; don't hand-edit them):
-  `VEND::Mirror`, `VEND::Etch`, `VEND::NFC`, `VEND::Drawers`, `VEND::Housings`, `VEND::Truss`, `VEND::Base`, `CONTEXT::Figure`, `CONTEXT::Ground`.
+  `VEND::Mirror`, `VEND::Etch`, `VEND::NFC`, `VEND::Drawers`, `VEND::Packet`, `VEND::Housings`, `VEND::Frame`, `VEND::Truss`, `VEND::Base`, `CONTEXT::Figure`, `CONTEXT::Ground`.
 - Hand-made work goes on layers outside `VEND::` and `CONTEXT::`, or it will be deleted on rebuild.
 - Run the build in Rhino 8: `exec(open(r"<repo>/scripts/build_vend.py").read())`, or through the rhinomcp python tool.
 
