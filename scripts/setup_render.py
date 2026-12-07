@@ -23,7 +23,7 @@ def c4(h, a=1.0):
 LAYER_MAT = {
     "VEND::Mirror": "mirror", "VEND::Etch": "etch", "VEND::NFC": "graphite", "VEND::Drawers": "drawer",
     "VEND::Packet": "packet", "VEND::Body": "body", "VEND::Glow": "glow", "VEND::Glow_Select": "glow_select",
-    "VEND::Legs": "blade", "CONTEXT::Figure": "figure", "CONTEXT::Ground": "ground",
+    "VEND::Structure": "structure", "CONTEXT::Figure": "figure", "CONTEXT::Ground": "ground",
 }
 
 made = {}

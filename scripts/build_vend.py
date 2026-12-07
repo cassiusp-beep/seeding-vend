@@ -1,5 +1,5 @@
 # SEEDING Vend: parametric build for Rhino 8.
-# v05: lime monolith slab, concave field of dimpled mirror pods, seam glow, two blade legs, 8 deg lean.
+# v06: thin lime pod panel held by a lime space frame that grows past its edges, on a space-frame footing; dimpled mirror pods, seam glow, 8 deg lean.
 # Reads ../params.json and rebuilds everything on the VEND:: and CONTEXT:: layers.
 # Run in Rhino:  VEND_REPO = r"<repo>"; exec(open(VEND_REPO + "/scripts/build_vend.py").read())
 # Then:          exec(open(VEND_REPO + "/scripts/setup_render.py").read())   (materials, light, views)
@@ -36,10 +36,10 @@ M = P["materials"]
 LAYERS = [  # (path, material key in params.materials)
     ("VEND::Mirror", "mirror"), ("VEND::Etch", "etch"), ("VEND::NFC", "graphite"),
     ("VEND::Drawers", "drawer"), ("VEND::Packet", "packet"), ("VEND::Body", "body"),
-    ("VEND::Glow", "glow"), ("VEND::Glow_Select", "glow_select"), ("VEND::Legs", "blade"),
+    ("VEND::Glow", "glow"), ("VEND::Glow_Select", "glow_select"), ("VEND::Structure", "structure"),
     ("CONTEXT::Figure", "figure"), ("CONTEXT::Ground", "ground"),
 ]
-LEGACY = ["VEND::Housings", "VEND::Frame", "VEND::Truss", "VEND::Base"]   # v01-v04 layers, emptied and removed
+LEGACY = ["VEND::Housings", "VEND::Frame", "VEND::Truss", "VEND::Base", "VEND::Legs"]   # older layers, emptied and removed
 
 def ensure_layer(path, color):
     idx = doc.Layers.FindByFullPath(path, -1)
@@ -220,7 +220,7 @@ for r in range(-rmax, rmax + 1):
         cells.append({"u": u, "v": v, "full": frac > 0.999, "frac": frac})
 
 nfc = min([c for c in cells if c["full"]],
-          key=lambda c: abs(dish_point(c["u"], c["v"]).Z - D["nfc_target_z_mm"]) + 2.0 * abs(c["u"]))
+          key=lambda c: abs(dish_point(c["u"], c["v"]).Z - D["nfc_target_z_mm"]) + D["nfc_offcentre_weight"] * abs(c["u"]))
 fulls = sorted([c for c in cells if c["full"] and c is not nfc], key=lambda c: (-round(c["v"], 1), c["u"]))
 for i, c in enumerate(fulls):
     c["num"] = i + 1
@@ -398,20 +398,110 @@ add(rim, "VEND::Body", "slab_rim")
 add(box(FP, -W2 - rw, W2 + rw, -H2 - rw, H2 + rw, w_back, back_front, "back plate"), "VEND::Body", "slab_back")
 
 
-# ---------------------------------------------------------------- two blade legs
-BL = P["blades"]
-vb = -(H2 + rw)
-for s in (-1, 1):
-    x = s * (W2 + rw - BL["x_inset_mm"])
-    bf = at(FP, x, vb, w_front)
-    bb = at(FP, x, vb, w_back)
-    up = at(FP, x, BL["rise_on_back_v_mm"], w_back)
-    gf = G.Point3d(x, bf.Y - BL["front_ahead_mm"], 0)
-    gr = G.Point3d(x, bb.Y + BL["foot_behind_slab_mm"], 0)
-    pts = [gf, gr, up, bb, bf, gf]
-    outline = G.PolylineCurve([G.Point3d(p.X - BL["t_mm"] / 2.0, p.Y, p.Z) for p in pts])
-    srf = G.Surface.CreateExtrusion(outline, G.Vector3d(BL["t_mm"], 0, 0))
-    add(solid(srf.ToBrep().CapPlanarHoles(TOL), "blade"), "VEND::Legs", "blade_{0}".format("R" if s > 0 else "L"))
+# ---------------------------------------------------------------- space frame that "grows" past the panel
+# A double-layer square-on-diagonal space frame behind the panel, in the panel plane FP.
+# Inside the panel rectangle the front grid is complete; outside it, nodes are added by a growth
+# margin that is widest at the lower left and tapers to nothing toward the top, with a seeded random
+# drop of outer nodes so the edge reads grown, not stamped. The frame is deeper near the base.
+import random
+SF = P["spaceframe"]
+GW = SF["growth"]
+rng = random.Random(GW["seed"])
+PW, PH = W2 + rw, H2 + rw                       # panel half-size including the rim
+n_u = max(1, int(round(2 * PW / SF["grid_mm"])))
+n_v = max(1, int(round(2 * PH / SF["grid_mm"])))
+su, sv = 2 * PW / n_u, 2 * PH / n_v
+w_f = w_back - SF["front_layer_gap_mm"]
+
+def taper(l):
+    """1 at the bottom row, falling to 0 at taper_to_v_frac of the panel height."""
+    return max(0.0, 1.0 - (float(l) / n_v) / GW["taper_to_v_frac"])
+
+front = {}
+for l in range(0, n_v + 1):
+    lm = int(round(GW["left_bottom_cells"] * taper(l)))
+    rm_ = int(round(GW["right_bottom_cells"] * taper(l)))
+    for k in range(-lm, n_u + rm_ + 1):
+        outside = k < 0 or k > n_u
+        if outside and rng.random() < GW["drop_prob"] and abs(k - n_u / 2.0) > n_u / 2.0 + 1:
+            continue        # only the outermost grown nodes may drop out
+        on_edge = k <= 0 or k >= n_u or l <= 0 or l >= n_v
+        # perimeter and grown nodes come forward to the panel face, so the frame reads from the front
+        w_node = w_front - SF["edge_setback_mm"] if on_edge else w_f
+        front[(k, l)] = at(FP, -PW + k * su, -PH + l * sv, w_node)
+
+# drop grown nodes left without a neighbour (no floating balls)
+def _nbrs(k, l):
+    return [(k + 1, l), (k - 1, l), (k, l + 1), (k, l - 1)]
+for key in [q for q in front if not (0 <= q[0] <= n_u)]:
+    if not any(n in front for n in _nbrs(*key)):
+        del front[key]
+
+def depth_at(l):
+    f = float(l) / n_v
+    return SF["depth_base_mm"] + (SF["depth_top_mm"] - SF["depth_base_mm"]) * f
+
+rear = {}
+for (k, l) in front:
+    if (k + 1, l) in front and (k, l + 1) in front and (k + 1, l + 1) in front:
+        rear[(k, l)] = at(FP, -PW + (k + 0.5) * su, -PH + (l + 0.5) * sv, w_f - depth_at(l + 0.5))
+
+members = []
+for (k, l), p in front.items():
+    for nb in ((k + 1, l), (k, l + 1)):
+        if nb in front:
+            members.append((p, front[nb], SF["tube_d_mm"]))
+for (k, l), p in rear.items():
+    for c in ((k, l), (k + 1, l), (k, l + 1), (k + 1, l + 1)):
+        members.append((p, front[c], SF["tube_d_mm"]))
+    for nb in ((k + 1, l), (k, l + 1)):
+        if nb in rear:
+            members.append((p, rear[nb], SF["tube_d_mm"]))
+
+# ---------------------------------------------------------------- space-frame footing
+BS = P["base"]
+bx = [BS["x_min_mm"] + i * BS["grid_mm"] for i in range(int(round((BS["x_max_mm"] - BS["x_min_mm"]) / BS["grid_mm"])) + 1)]
+by = [BS["y_min_mm"] + j * BS["grid_mm"] for j in range(int(round((BS["y_max_mm"] - BS["y_min_mm"]) / BS["grid_mm"])) + 1)]
+btop = {}
+for i, x in enumerate(bx):
+    for j, y in enumerate(by):
+        btop[(i, j)] = G.Point3d(x, y, BS["top_z_mm"])
+bbot = {}
+for (i, j) in btop:
+    if (i + 1, j + 1) in btop:
+        bbot[(i, j)] = G.Point3d((bx[i] + bx[i + 1]) / 2.0, (by[j] + by[j + 1]) / 2.0, BS["bottom_z_mm"])
+for (i, j), p in btop.items():
+    for nb in ((i + 1, j), (i, j + 1)):
+        if nb in btop:
+            members.append((p, btop[nb], BS["tube_d_mm"]))
+for (i, j), p in bbot.items():
+    for c in ((i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1)):
+        members.append((p, btop[c], BS["tube_d_mm"]))
+    for nb in ((i + 1, j), (i, j + 1)):
+        if nb in bbot:
+            members.append((p, bbot[nb], BS["tube_d_mm"]))
+
+# columns: every frame node low enough drops to its nearest footing node
+for p in list(front.values()) + list(rear.values()):
+    if p.Z < BS["connect_below_z_mm"]:
+        q = min(btop.values(), key=lambda b: (b.X - p.X) ** 2 + (b.Y - p.Y) ** 2)
+        members.append((p, q, SF["tube_d_mm"]))
+
+for k, (a, b, d) in enumerate(members):
+    if a.DistanceTo(b) > 1.0:
+        add(pipe(a, b, d, "member"), "VEND::Structure", "member{0:03d}".format(k))
+for p in front.values():
+    add(G.Sphere(p, SF["node_d_mm"] / 2.0).ToBrep(), "VEND::Structure", "node_front")
+for p in rear.values():
+    add(G.Sphere(p, SF["node_d_mm"] / 2.0).ToBrep(), "VEND::Structure", "node_rear")
+for p in btop.values():
+    add(G.Sphere(p, BS["node_d_mm"] / 2.0).ToBrep(), "VEND::Structure", "node_base")
+for p in bbot.values():
+    add(G.Sphere(p, BS["node_d_mm"] / 2.0).ToBrep(), "VEND::Structure", "node_base")
+    foot = G.Cylinder(G.Circle(G.Plane(G.Point3d(p.X, p.Y, 0), G.Vector3d.ZAxis), BS["foot_d_mm"] / 2.0), BS["foot_t_mm"])
+    add(foot.ToBrep(True, True), "VEND::Structure", "foot")
+print("spaceframe: front_nodes={0} rear_nodes={1} base_nodes={2} members={3}".format(
+    len(front), len(rear), len(btop) + len(bbot), len(members)))
 
 
 # ---------------------------------------------------------------- context: ground and an abstract figure

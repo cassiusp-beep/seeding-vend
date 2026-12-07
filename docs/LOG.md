@@ -37,3 +37,11 @@ Newest at the bottom. One entry per step: date, agent, what changed, files, next
 - Measured: 1808 mm tall, NFC at z 1185, slab 169 mm deep.
 - Files: rhino/seeding_vend_v05.3dm, renders/v05_wip_hero3q_rendered.jpg, scripts/build_vend_v04.py (archived).
 - Next: an outdoor environment so the mirrors reflect sky and trees, a better scale figure, the look reviewers, then presentation renders.
+
+## 2026-12-07 · Claude · v06 space frame
+- Built a double-layer square-on-diagonal space frame in the panel plane (240 mm grid, 140 mm deep at the top to 320 mm at the base). Growth margin: 2 cells at the lower left and 1 at the lower right, tapering to 0 at 70% height; outer grown nodes drop out at random (seed 7), and nodes left without a neighbour are removed.
+- Perimeter and grown nodes sit 10 mm behind the panel face so the frame reads from the front; inside nodes sit behind the panel.
+- Footing: a space-frame grid 260 mm square (x −900..660, y −300..780) on 80 mm pads; frame nodes below z 420 drop to the nearest footing node.
+- Rim reduced to 10 mm. NFC: the off-centre weight is now a parameter (0.5), which moved it from z 1245 (above reach) to 1128.
+- Measured: 1870 mm tall, 48 front + 33 rear + 59 footing nodes, 474 members.
+- Files: rhino/seeding_vend_v06.3dm, renders/v06_wip_hero3q_rendered.jpg, renders/v06a_wip_rear3q_rendered.jpg (before the perimeter came forward).

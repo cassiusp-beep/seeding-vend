@@ -30,3 +30,8 @@ Newest at the bottom. Superseded entries stay, marked SUPERSEDED.
   - **Legs:** two thin blades. **Stance:** keep the 8° lean.
   - **Later element:** creatures as extensions of the structure onto the frame.
   - Follows from this: the etched glyphs and numbers turn frosted white (the lime moved to the body). The truss is removed (monolith); the back is closed.
+- 2026-12-07 (Cassius, on v05): **"The frame is supposed to be much more structural on purpose. I like the truss-based structure and space frames."** SUPERSEDES the v05 solid rim and blade legs:
+  - a **space frame that "grows"** past the panel edges (heavier at the lower left, tapering to nothing toward the top);
+  - a **thin lime pod panel** held inside it;
+  - the **structure is lime**, the same as the body;
+  - it rises from a **low space-frame footing**, which replaces the blades.
