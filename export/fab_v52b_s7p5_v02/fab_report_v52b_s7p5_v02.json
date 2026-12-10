@@ -1,0 +1,237 @@
+{
+  "version": "v52b",
+  "scale": "1:7.5",
+  "parts": {
+    "p1_cabinet": {
+      "material": "wood",
+      "print": "upright as it stands; the engraved name is a vertical wall",
+      "size_mm": [
+        106.9,
+        67.1,
+        248.7
+      ],
+      "watertight": true,
+      "bodies": 1,
+      "volume_cm3": 164.28,
+      "solid_g": 203.7,
+      "fits_bed": true,
+      "file": "p1_cabinet_wood_v52b_s7p5_v02.stl"
+    },
+    "p2_back": {
+      "material": "wood",
+      "print": "flat, outside up (door, hinges, lock on top)",
+      "size_mm": [
+        95.2,
+        248.7,
+        7.1
+      ],
+      "watertight": true,
+      "bodies": 1,
+      "volume_cm3": 79.78,
+      "solid_g": 98.9,
+      "fits_bed": true,
+      "file": "p2_back_wood_v52b_s7p5_v02.stl"
+    },
+    "p3_leafmat": {
+      "material": "wood",
+      "print": "flat, leaves up",
+      "size_mm": [
+        98.4,
+        58.4,
+        8.7
+      ],
+      "watertight": true,
+      "bodies": 1,
+      "volume_cm3": 30.51,
+      "solid_g": 37.8,
+      "fits_bed": true,
+      "file": "p3_leafmat_wood_v52b_s7p5_v02.stl"
+    },
+    "p4_dish": {
+      "material": "silver",
+      "print": "on its flat back plate, cells up",
+      "size_mm": [
+        84.9,
+        163.4,
+        14.3
+      ],
+      "watertight": true,
+      "bodies": 1,
+      "volume_cm3": 69.29,
+      "solid_g": 85.9,
+      "fits_bed": true,
+      "file": "p4_dish_silver_v52b_s7p5_v02.stl"
+    },
+    "p5_drawer": {
+      "material": "silver",
+      "print": "on its back end, mirror face up",
+      "size_mm": [
+        13.4,
+        15.4,
+        16.0
+      ],
+      "watertight": true,
+      "bodies": 1,
+      "volume_cm3": 1.23,
+      "solid_g": 1.5,
+      "fits_bed": true,
+      "file": "p5_drawer_silver_v52b_s7p5_v02.stl"
+    },
+    "p5b_pouch": {
+      "material": "silver",
+      "print": "flat on its thin side",
+      "size_mm": [
+        12.8,
+        6.1,
+        1.2
+      ],
+      "watertight": true,
+      "bodies": 1,
+      "volume_cm3": 0.09,
+      "solid_g": 0.1,
+      "fits_bed": true,
+      "file": "p5b_pouch_silver_v52b_s7p5_v02.stl"
+    },
+    "p6_base": {
+      "material": "silver",
+      "print": "flat, lip and legs up",
+      "size_mm": [
+        102.9,
+        63.1,
+        75.4
+      ],
+      "watertight": true,
+      "bodies": 1,
+      "volume_cm3": 16.47,
+      "solid_g": 20.4,
+      "fits_bed": true,
+      "file": "p6_base_silver_v52b_s7p5_v02.stl"
+    },
+    "p7_sleeve": {
+      "material": "silver",
+      "print": "flat on its front edge (the edge glued to the face)",
+      "size_mm": [
+        90.4,
+        172.1,
+        29.3
+      ],
+      "watertight": true,
+      "bodies": 1,
+      "volume_cm3": 21.17,
+      "solid_g": 26.3,
+      "fits_bed": true,
+      "file": "p7_sleeve_silver_v52b_s7p5_v02.stl"
+    }
+  },
+  "checks": {
+    "overlap_mm3": {
+      "p1_cabinet x p2_back": 0.0,
+      "p1_cabinet x p3_leafmat": -0.0,
+      "p1_cabinet x p4_dish": 0.0,
+      "p1_cabinet x p5_drawer": 0.0,
+      "p1_cabinet x p5b_pouch": 0.0,
+      "p1_cabinet x p6_base": -0.0,
+      "p2_back x p3_leafmat": -0.0,
+      "p2_back x p4_dish": 0.0,
+      "p2_back x p6_base": 0.0,
+      "p4_dish x p5_drawer": 0.0,
+      "p4_dish x p5b_pouch": 0.0,
+      "p4_dish x p6_base": 0.0,
+      "p5_drawer x p6_base": 0.0,
+      "p7_sleeve x p1_cabinet": 0.0,
+      "p7_sleeve x p2_back": 0.0,
+      "p7_sleeve x p4_dish": 0.0,
+      "p7_sleeve x p5_drawer": 0.0,
+      "p7_sleeve x p6_base": 0.0
+    },
+    "assembly_moves_worst_overlap_mm3": {
+      "sleeve goes in from the back onto the face": [
+        0.0,
+        0.0
+      ],
+      "dish slides in from the back along the dish axis": [
+        0.0,
+        0.0
+      ],
+      "drawer goes in from the front, through the opening": [
+        0.0,
+        0.0
+      ],
+      "base pushes up from below (dish already in)": [
+        0.0,
+        0.0
+      ],
+      "back panel closes from behind": [
+        0.0,
+        0.25
+      ],
+      "leaf mat drops in from above": [
+        0.0,
+        0.0
+      ]
+    },
+    "name": [
+      {
+        "text": "CXP SEEDING ADVENTURE",
+        "stroke_mm": 0.76,
+        "cap_height_mm": 4.84,
+        "length_mm": 85.6,
+        "depth_mm": 0.8,
+        "ok": true
+      },
+      {
+        "text": "VENDING MACHINE",
+        "stroke_mm": 0.55,
+        "cap_height_mm": 3.52,
+        "length_mm": 45.0,
+        "depth_mm": 0.8,
+        "ok": true
+      }
+    ],
+    "paper": {
+      "pages": 1,
+      "pieces": 4,
+      "ring_length_mm": 574.0,
+      "file": "reveal_liners_v52b_s7p5_v02.pdf"
+    },
+    "slice": {
+      "wood_cabinet": {
+        "cmd_rc": 0,
+        "file": "plate_wood_cabinet_v52b_s7p5_v02.3mf",
+        "prediction_s": 75458,
+        "weight_g": 132.71,
+        "filament_used_g": [
+          132.71
+        ],
+        "plates": 1
+      },
+      "wood_back_leafmat": {
+        "cmd_rc": 0,
+        "file": "plate_wood_back_leafmat_v52b_s7p5_v02.3mf",
+        "prediction_s": 28906,
+        "weight_g": 97.51,
+        "filament_used_g": [
+          97.51
+        ],
+        "plates": 1
+      },
+      "silver": {
+        "cmd_rc": 0,
+        "file": "plate_silver_v52b_s7p5_v02.3mf",
+        "prediction_s": 28003,
+        "weight_g": 104.82,
+        "filament_used_g": [
+          104.82
+        ],
+        "plates": 1
+      }
+    },
+    "wood_g_sliced": 230.2,
+    "wood_g_available": 260,
+    "problems": {}
+  },
+  "notes": [
+    "pouch thickened 0.67 -> 1.20 mm (min wall)",
+    "leaf mat: 817 of 1092 leaves as bumps (the rest sit on stems), 0.0-6.0 mm above the soil"
+  ]
+}

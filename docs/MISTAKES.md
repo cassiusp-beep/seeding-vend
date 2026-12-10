@@ -100,3 +100,8 @@ Format:
 - After any mirror transform, check that volume > 0.
 - A required fillet or boolean raises an error if it fails; never `try/except: skip` geometry that a claim depends on.
 - Before offering a layout option, check every opening it moves against what already occupies that face.
+
+## 2026-12-09 · Claude · Wood estimate in the fab plan was too low
+- **What happened:** the plan guessed 150–165 g of wood at 1:7.5 (an area × wall model, labelled "assumed"). The first slices came to 254 g without supports and 312 g with them. That's over the 260 g usable. The model left out the solid back panel, the leaf-mat plug and the supports.
+- **Harm:** none printed. It took two more design rounds: the reveal sleeve moved to silver and the cabinet slices without supports. Now 230 g.
+- **Rule:** budget filament only from a real slicer run, with supports set as they will be printed. Area models are for ranking options, never for the budget.

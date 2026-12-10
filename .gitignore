@@ -4,3 +4,4 @@
 __pycache__/
 export/scratch/
 rhino/*.3dm
+scripts/out/fab_raw/

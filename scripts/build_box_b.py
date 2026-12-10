@@ -145,8 +145,16 @@ face = diff(face, grooves, "stave joints + corner chamfers")
 # the name, cut into the oak below the dish and left empty: "the void creates an opportunity to read" (Cassius 2026-12-07)
 nd = OB["name_depth_mm"]
 z_txt = zb + (z_open_bot - zb) * OB["name_height_frac"]
+# fab mode (VEND_FAB = True, set before the build by the export_fab run line): the name is cut once, at the printed
+# depth and with the model-only line sizes in params fab (Cassius 2026-12-09: "enlarge the vending machine line")
+FAB_MODE = bool(globals().get("VEND_FAB", False))
+NAME_LINES = [list(l) for l in OB["name_text"]]
+if FAB_MODE:
+    nd = P["fab"]["name_depth_mm"] / P["fab"]["model_scale"]
+    for l, k in zip(NAME_LINES, P["fab"]["name_line_scale"]):
+        l[1] = l[1] * k
 cutters = []
-for (txt, h, dz) in OB["name_text"]:
+for (txt, h, dz) in NAME_LINES:
     tpl = G.Plane(P3(0, y_ff, z_txt + dz), VX, VZ)                 # +Z of this plane is -Y: towards the viewer
     cutters += text_solids(txt, tpl, h, -nd, 0.5, OB["name_font"], 2 * x_o - 2 * mg, OB["name_bold"])
 face = diff(face, cutters, "cut name")

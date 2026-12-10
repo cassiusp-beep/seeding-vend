@@ -97,3 +97,14 @@ Newest at the bottom. Superseded entries stay, marked SUPERSEDED.
 - **Name: no lime.** Cassius (2026-12-07, after v50b): "remove the lime and have it be engrained into the machine, so that the void creates an opportunity to read the rest". The letters are cut into the oak and left empty (3 mm deep, so the shadow reads). SUPERSEDES the lime lining; the bigger size stays.
 - **Option A: butterfly perch ribs removed.** Cassius (2026-12-07, v44): "Remove both (Recommended)". The 2 right-side ribs and their 2 tie struts went with the butterflies; the frame stays heavier on the left.
 - **Name font: Helvetica Neue Bold.** Cassius (2026-12-07, during v51b): "make the text bolder and helevetic neue font". SUPERSEDES Avenir Next regular for the engraved name (v52b). Still cut into the oak, no fill.
+
+## 2026-12-09 · Option B printed model (Cassius)
+- **Fabricate Option B (v52b)** as a 3D-printed model, "as big as possible without running out of filament".
+- **Printer: Bambu X2D**, 256 × 256 mm bed. Verified from Bambu's X2D profile: 256 × 256, 261 mm tall on the left nozzle and 256 mm on the right.
+- **Scale 1:7.5** (`fab.model_scale` 0.133333). This is the largest scale at which the oak cabinet prints in one piece (248.7 mm tall). The bed limits the size, not the 300 g of wood. SUPERSEDES the 1:4 `fab.model_scale` (that was for Option A's lattice).
+- **Filament roles:** wood PLA for the oak (300 g left on the spool); silver PLA for the dish, the drawer, the pouch and the steel base (1000 g).
+- **Interior colour on printer paper:** the coloured reveal walls (gradient and pollinators) are printed on paper and glued in. No printed colour.
+- **Text:** only the engraved name is kept. It stays an empty cut, with no fill and no paint. The cell glyphs and numbers are not printed.
+- **Roof:** a printed leaf mat, with no stems and no blooms.
+- **Figure:** a detailed humanoid downloaded from the web, not modelled in this project.
+- **"VENDING MACHINE" line 1.2× bigger, on the printed model only** (Cassius, 2026-12-09: "enlarge the vending machine line"). At 1.0× its thinnest stroke was 0.46 mm; now it is 0.55 mm. Set by `fab.name_line_scale`. The full-size design keeps `option_b.name_text`.

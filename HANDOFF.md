@@ -5,7 +5,7 @@ Update this at the end of every session (Claude: `/handoff`; Gemini: `agents/han
 | | |
 |---|---|
 | **Baton** | Claude (review gate paused: the subagent weekly limit resets Dec 10, 8am PT) |
-| **Updated** | 2026-12-07 |
+| **Updated** | 2026-12-09 |
 | **Current version** | **Option B v52b** (name cut into the oak, Helvetica Neue Bold, no lime); v50b had the coloured gradient reveal, pollinator inlays and seed pouch; was v49b: an upright oak cabinet, with the dish tilted 8° inside behind a hex-edge reveal; the oak runs to a recessed steel base; a planted wildflower roof. Option A is **v45** (v43 + shared fixes, butterflies and their perch ribs removed; `rhino/seeding_vend_v45.3dm`, build with `VEND_VARIANT="A"`, params `version` v45). |
 | **Rhino file** | `rhino/seeding_vend_v52b.3dm` (local). Rebuild with `VEND_VARIANT="B"` → `scripts/build_vend.py` (runs `scripts/build_box_b.py`) → `scripts/setup_render.py` → `scripts/capture_views.py` |
 | **Phase** | Option B: Cassius approved the v47b look ("option b 47b LOOKS GREAT"). v48b and v49b are small fixes. v49b–v52b are **not reviewed yet** (subagent limit until Dec 10, 8am PT). Open craft item: stave grooves wobble in viewport captures even with the finer `render_mesh`. |
@@ -23,6 +23,11 @@ Update this at the end of every session (Claude: `/handoff`; Gemini: `agents/han
 - Verified (build report): 54 drawers, NFC z 1150, box 802 × 503, oak and rim 1880, flowers to 2035; reveal clash check 0 of 275.
 - Shared fixes in `build_vend.py` (A and B): seeded glyph layout, phacelia glyph, packet inside the drawer lip, sky card removed.
 - Config (Cassius approved): antislop, good-quality and truth-keeper on Sonnet; the `rhino` MCP server only in the 4 projects that use it.
+
+## Fab (2026-12-09)
+Option B v52b printed model at **1:7.5**, in `export/fab_v52b_s7p5_v02/` (current; v01 has the smaller name line) (see docs/LOG.md 2026-12-09).
+- **Re-run:** Rhino: `VEND_VARIANT="B"; VEND_FAB=True`, then the `build_vend.py` + `export_fab.py` exec. Then `python3 scripts/fab_post.py --final`, after bumping `fab.out_dir`.
+- **Next:** Cassius prints the plates. The plate preview images wait for the review gate (Dec 10).
 
 ## Next step
 Cassius saw the unreviewed A v45 / B v52b captures (`renders/v45_v52b_side_by_side.jpg`) on 2026-12-07 and said "okay"; no design feedback yet. Everything is committed and pushed (`9f7671f`).

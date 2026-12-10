@@ -177,3 +177,29 @@ Newest at the bottom. One entry per step: date, agent, what changed, files, next
 - v45 saved: rhino/seeding_vend_v45.3dm; renders/v45_wip_{hero_3q,front,side,eye_view,rear,detail_open,context_wide}.png. Not reviewed (subagent limit until Dec 10).
 - Seen, open: Detail_Open is framed for B, so in A the drawer face covers half the pouch label; the A sign plaque reads very small at hero distance.
 - Cassius asked to see unreviewed captures ("i want to see unreviewed captures"), his say-so under rule 4. Captured the full B v52b set (9 views) from rhino/seeding_vend_v52b.3dm, and made renders/v45_v52b_side_by_side.jpg (hero, front, side, rear). Shown unreviewed.
+
+## 2026-12-09 · Claude · Option B printed model (v52b, 1:7.5)
+- **Cassius chose:** Bambu X2D; wood PLA (300 g) for the oak, silver PLA for the rest; paper for the reveal colours; the engraved name left empty; a leaf mat with no stems; a downloaded humanoid figure. Logged in docs/decisions.md.
+- **New scripts:**
+  - `scripts/export_fab.py` (Rhino, same exec as the B build; build + export about 1 min);
+  - `scripts/fab_post.py` (unions with manifold3d, the leaf-mat height field, the dry fit, the bed fit, the name stroke check, the paper unroll PDF, and slicing with the Bambu Studio CLI using X2D presets).
+- **New params:** `fab` block.
+- **Files:** `export/fab_v52b_s7p5_v01/`:
+  - 8 STLs and 3 sliced plate 3MFs;
+  - `reveal_liners_v52b_s7p5_v01.pdf`;
+  - `fab_report_v52b_s7p5_v01.json`.
+- **Checks (verified, from fab_post):**
+  - every part is one watertight body and fits the 256 × 256 × 261 bed; the cabinet is 248.7 mm tall;
+  - every pairwise overlap is 0 mm³;
+  - all 6 assembly moves are clear (sleeve, dish, drawer, base, back, leaf mat).
+- **Slicer (Bambu Studio 2.08 CLI):**
+  - wood cabinet 132.7 g, 0.08 mm, no supports, 20.96 h;
+  - wood back + leaf mat 97.5 g, 0.12 mm, 8.03 h;
+  - silver 104.8 g, 0.12 mm, 7.78 h;
+  - wood total 230.2 g of 300 g. Total print time 36.8 h.
+- **Open:** the "VENDING MACHINE" thinnest stroke is 0.46 mm, under the 0.5 mm target (line 1 is 0.76 mm). Asked Cassius. No images shown (review gate paused until Dec 10).
+- **v02 (same day):** the "VENDING MACHINE" line is 1.2× bigger for the model only (Cassius). The build cuts the name once in fab mode (`VEND_FAB = True`), so the smaller letters leave no trace.
+  - Strokes (verified): 0.76 / 0.55 mm.
+  - Slices: wood 132.7 + 97.5 = 230.2 g; silver 104.8 g; 36.8 h.
+  - Files: `export/fab_v52b_s7p5_v02/`. v01 is kept.
+  - The Rhino doc was rebuilt afterwards without fab mode.
